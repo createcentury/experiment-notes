@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Buzzer quiz x optimal stopping x RLVR (2026-12-20)</title>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+
+<p><a href="../">&larr; all notes</a></p>
+<h1>Buzzer quiz &times; optimal stopping &times; RLVR</h1>
+<p class="meta">2026-12-20 &middot; work in progress &middot; single seed &middot;
+<a href="../assets/quiz_optstop_report.pdf">PDF report</a></p>
+
+<h2>Question</h2>
+<p>Can an LLM trained with GRPO learn <em>when</em> to answer a quiz question that is cut off part-way, and when to
+abstain? The reward is <code>1 + &alpha;(1 &minus; &rho;)</code> for a correct answer, <code>&minus;&beta;</code> for a wrong
+one, <code>0</code> for <code>ABSTAIN</code> and <code>&minus;0.5</code> for a format violation, where &rho; is the fraction of the
+question shown. Answering beats abstaining exactly when the model's chance of being right exceeds
+&beta; / (1 + &alpha;(1 &minus; &rho;) + &beta;).</p>
+
+<h2>Setup</h2>
+<p>JAQKET Japanese quiz questions (CC BY-SA 4.0), questions only, no retrieval: 2,000 training and 300 validation
+questions, each shown at &rho; &isin; {0.2, 0.4, 0.6, 0.8, 1.0} (10,000 / 1,500 rows). verl GRPO (8 samples per prompt,
+64 prompts per step) on one 96&nbsp;GB GPU. Evaluation: all 1,500 validation rows, greedy decoding, accuracy over
+<em>all</em> questions (an abstention counts as not correct).</p>
+
+<h2>Findings so far</h2>
+<ol>
+<li><b>A 3B model collapses to always abstaining.</b> With &alpha;=0, &beta;=0.5 the validation answer rate goes from 0.18 to 0
+within 20 steps. The model's accuracy (2%) is far below the break-even 1/3, so abstaining is the reward's optimum; it is not a bug.</li>
+<li><b>The base model's accuracy decides whether the setup is usable at all.</b> Among the models compared on equal terms, only Gemma-3-12B has accuracy among answered questions above the break-even (1/3) over part of the range (&rho; &ge; 0.6).</li>
+<li><b>Gemma-3-12B (LoRA, 100 steps) learns a ratio-dependent policy but not a better one.</b> It abstains at &rho; &le; 0.6 and answers at &rho; = 1;
+accuracy among answered questions rises from 0.43 to 0.66, but the mean reward is unchanged (0.054 &rarr; 0.051): it gave up
+answers at &rho; = 0.6 and 0.8 that were worth giving.</li>
+</ol>
+
+<h3>Base models before any training</h3>
+<table><thead><tr><th>model</th><th>accuracy (all)</th><th>accuracy at &rho;=1</th><th>answer rate</th><th>accuracy among answered</th></tr></thead>
+<tbody>
+<tr><td>Qwen2.5-3B-Instruct</td><td>0.021</td><td>0.067</td><td>0.173</td><td>0.124</td></tr>
+<tr><td>Qwen3-4B (thinking off)</td><td>0.050</td><td>0.127</td><td>0.398</td><td>0.126</td></tr>
+<tr><td>Gemma-3-4B-it</td><td>0.103</td><td>0.220</td><td>0.808</td><td>0.127</td></tr>
+<tr><td>Qwen3-8B (thinking off)</td><td>0.074</td><td>0.253</td><td>0.317</td><td>0.233</td></tr>
+<tr><td>Qwen3-Swallow-8B-RL&dagger;</td><td>0.057</td><td>0.187</td><td>0.113</td><td>0.503</td></tr>
+<tr><td>Gemma-3-12B-it</td><td>0.167</td><td>0.457</td><td>0.392</td><td>0.425</td></tr>
+</tbody></table>
+<p class="note">&dagger; Thinking was not switched off: 31% of outputs hit the 384-token limit, so this row is not comparable.
+With 300 questions per ratio the standard error is about 3 points.</p>
+<img src="../assets/fig_vanilla.png" alt="Vanilla accuracy and answer rate by ratio">
+
+<h3>Training dynamics</h3>
+<img src="../assets/fig_training.png" alt="Training reward and validation">
+
+<h3>Gemma-3-12B, &alpha;=0, &beta;=0.5: before &rarr; after 100 steps</h3>
+<table><thead><tr><th>&rho;</th><th>answer rate</th><th>accuracy (all)</th><th>mean reward</th></tr></thead>
+<tbody>
+<tr><td>0.2</td><td>0.120 &rarr; 0.000</td><td>0.010 &rarr; 0.000</td><td>-0.045 &rarr; +0.000</td></tr>
+<tr><td>0.4</td><td>0.223 &rarr; 0.000</td><td>0.037 &rarr; 0.000</td><td>-0.057 &rarr; +0.000</td></tr>
+<tr><td>0.6</td><td>0.303 &rarr; 0.000</td><td>0.120 &rarr; 0.000</td><td>+0.027 &rarr; +0.000</td></tr>
+<tr><td>0.8</td><td>0.437 &rarr; 0.013</td><td>0.210 &rarr; 0.010</td><td>+0.097 &rarr; +0.008</td></tr>
+<tr><td>1.0</td><td>0.877 &rarr; 0.513</td><td>0.457 &rarr; 0.337</td><td>+0.247 &rarr; +0.248</td></tr>
+<tr><td>all</td><td>0.392 &rarr; 0.105</td><td>0.167 &rarr; 0.069</td><td>+0.054 &rarr; +0.051</td></tr>
+</tbody></table>
+<img src="../assets/fig_before_after.png" alt="Per-ratio behaviour before and after training">
+
+<h2>Engineering notes</h2>
+<ul>
+<li>Full-parameter training of 8B/12B models does not fit one 96&nbsp;GB GPU with verl's colocated engine; LoRA (rank 32) does (peak 67&nbsp;GB, about 60-75&nbsp;s per step).</li>
+<li>Gemma-3 needed three workarounds: verl's <code>continuous_token</code> mode (its template rejects verl's system-prompt probe), LoRA weights synced as safetensors without layered summon (not supported on one GPU), and a runtime patch for <code>token_type_ids</code> on text-only data.</li>
+<li>The trained LoRA is evaluated as an adapter in vLLM; merging into bf16 weights would round away most of a ~3e-4 update.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>One seed, one reward setting, 100 steps; per-ratio differences below about 6 points are within noise.</li>
+<li>The most important comparison is missing: the untrained model with a confidence threshold chosen per &rho;. Without it, the value of training cannot be judged.</li>
+<li>Related work (abstention rewards in RLVR, incremental quiz-bowl QA) was read from search snippets only; the combination studied here was not found, which does not prove novelty.</li>
+<li>Whether this transfers to real prompts (speculative answering while a user types, latency versus wasted compute) is untested.</li>
+</ul>
+
+<h2>Next</h2>
+<ol><li>Confidence-threshold baseline on the untrained model (no training needed).</li>
+<li>A real optimal-stopping formulation with a WAIT action and word-by-word evaluation.</li>
+<li>Several seeds and &beta; values, a second dataset.</li></ol>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>

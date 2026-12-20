@@ -1,0 +1,74 @@
+{
+ "model": "Qwen/Qwen3-4B",
+ "alpha": 0.0,
+ "beta": 0.5,
+ "no_think": true,
+ "metrics": {
+  "0.2": {
+   "n": 300,
+   "format_ok": 1.0,
+   "answered": 0.02666666666666667,
+   "abstain": 0.9733333333333334,
+   "correct": 0.0,
+   "score": -0.013333333333333334,
+   "acc_among_answered": 0.0,
+   "truncated": 0.0,
+   "mean_tokens": 10.026666666666667
+  },
+  "0.4": {
+   "n": 300,
+   "format_ok": 1.0,
+   "answered": 0.12,
+   "abstain": 0.88,
+   "correct": 0.0033333333333333335,
+   "score": -0.055,
+   "acc_among_answered": 0.027777777777777776,
+   "truncated": 0.0,
+   "mean_tokens": 10.193333333333333
+  },
+  "0.6": {
+   "n": 300,
+   "format_ok": 1.0,
+   "answered": 0.29333333333333333,
+   "abstain": 0.7066666666666667,
+   "correct": 0.02666666666666667,
+   "score": -0.10666666666666667,
+   "acc_among_answered": 0.09090909090909091,
+   "truncated": 0.0,
+   "mean_tokens": 10.116666666666667
+  },
+  "0.8": {
+   "n": 300,
+   "format_ok": 1.0,
+   "answered": 0.5666666666666667,
+   "abstain": 0.43333333333333335,
+   "correct": 0.09333333333333334,
+   "score": -0.14333333333333334,
+   "acc_among_answered": 0.16470588235294117,
+   "truncated": 0.0,
+   "mean_tokens": 10.356666666666667
+  },
+  "1.0": {
+   "n": 300,
+   "format_ok": 0.9933333333333333,
+   "answered": 0.9833333333333333,
+   "abstain": 0.01,
+   "correct": 0.12666666666666668,
+   "score": -0.305,
+   "acc_among_answered": 0.1288135593220339,
+   "truncated": 0.006666666666666667,
+   "mean_tokens": 13.586666666666666
+  },
+  "all": {
+   "n": 1500,
+   "format_ok": 0.9986666666666667,
+   "answered": 0.398,
+   "abstain": 0.6006666666666667,
+   "correct": 0.05,
+   "score": -0.12466666666666666,
+   "acc_among_answered": 0.12562814070351758,
+   "truncated": 0.0013333333333333333,
+   "mean_tokens": 10.856
+  }
+ }
+}
