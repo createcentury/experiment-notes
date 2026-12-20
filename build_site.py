@@ -36,8 +36,7 @@ for r in ["0.2", "0.4", "0.6", "0.8", "1.0", "all"]:
 entry = HEAD.format(title="Buzzer quiz x optimal stopping x RLVR (2026-12-20)", root="../") + f"""
 <p><a href="../">&larr; all notes</a></p>
 <h1>Buzzer quiz &times; optimal stopping &times; RLVR</h1>
-<p class="meta">2026-12-20 &middot; work in progress &middot; single seed &middot;
-<a href="../assets/quiz_optstop_report.pdf">PDF report</a></p>
+<p class="meta">2026-12-20 &middot; work in progress &middot; single seed</p>
 
 <h2>Question</h2>
 <p>Can an LLM trained with GRPO learn <em>when</em> to answer a quiz question that is cut off part-way, and when to
