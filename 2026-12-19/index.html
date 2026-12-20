@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>verl quickstart: PPO vs GRPO (2026-12-19)</title>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+
+<p><a href="../">&larr; all notes</a></p>
+<h1>verl quickstart: PPO vs GRPO on GSM8K</h1>
+<p class="meta">2026-12-19 &middot; one run each (no repeats) &middot; small model</p>
+
+<h2>What was run</h2>
+<p>The <a href="https://github.com/verl-project/verl">verl</a> quickstart task (GSM8K, Qwen2.5-0.5B-Instruct, batch 256, 2 epochs = 58 steps)
+twice: PPO as in the quickstart (GAE advantage with a learned critic), and GRPO (no critic, 5 sampled responses per prompt,
+KL loss with coefficient 0.001). verl commit <code>ce195c9</code>, Docker image <code>verlai/verl:vllm024.dev2</code>, one 96&nbsp;GB GPU on native
+Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross-process weight transfer are not supported there).</p>
+
+<h2>Results</h2>
+<img src="../assets/verl_ppo_vs_grpo.png" alt="PPO vs GRPO: train reward, validation accuracy, accuracy vs time">
+<table><thead><tr><th></th><th>PPO</th><th>GRPO</th></tr></thead><tbody>
+<tr><td>final train reward (step 58)</td><td>0.508</td><td>0.642</td></tr>
+<tr><td>first step with train reward &ge; 0.4</td><td>37</td><td>12</td></tr>
+<tr><td>sum of per-step training time</td><td>12.4 min</td><td>60.0 min (4.8&times;)</td></tr>
+</tbody></table>
+<table><thead><tr><th>validation step</th><th>PPO accuracy</th><th>GRPO accuracy</th></tr></thead><tbody>
+<tr><td>10</td><td>0.000</td><td>0.397</td></tr>
+<tr><td>20</td><td>0.027</td><td>0.486</td></tr>
+<tr><td>30</td><td>0.346</td><td>0.512</td></tr>
+<tr><td>40</td><td>0.444</td><td>0.522</td></tr>
+<tr><td>50</td><td>0.474</td><td>0.532</td></tr>
+<tr><td>58</td><td>0.460</td><td>0.519</td></tr>
+</tbody></table>
+<p>Per step GRPO learns much faster; per unit of training time PPO reaches about 0.46-0.47 validation accuracy within roughly 11-12 minutes, while GRPO passes that after about 20 minutes and ends higher (0.52-0.53).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The two runs differ in more than the advantage estimator: GRPO also samples 5 responses per prompt (about 5&times; more rollouts per step) and uses a KL loss; the PPO run has no KL term at all (the quickstart's <code>kl_coef</code> has no effect because neither <code>use_kl_in_reward</code> nor <code>use_kl_loss</code> is enabled). This is a comparison of the two recipes, not an ablation.</li>
+<li>One run each, no seeds; a 0.5B model on a single task. Wall-clock times (about 17 vs 63 minutes) include start-up and validation; the 4.8&times; figure above is the sum of per-step times.</li>
+<li>Validation runs at steps 10, 20, 30, 40, 50 and at the last step (58).</li>
+</ul>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>

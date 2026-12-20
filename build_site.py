@@ -103,9 +103,53 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <h1>ML experiment notes</h1>
 <p>Short, dated write-ups of small ML experiments, including the negative and inconclusive ones.</p>
 <ul class="entries">
+<li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
 </ul>
 """ + FOOT
+
+
+import csv
+def R(p):
+    return list(csv.DictReader(open(p)))
+pp, gg = R("data/verl/ppo_metrics.csv"), R("data/verl/grpo_metrics.csv")
+def vals(r): return [(int(x["step"]), float(x["val_acc"])) for x in r if x["val_acc"]]
+def first_ge(r, thr):
+    for x in r:
+        if float(x["train_reward"]) >= thr: return int(x["step"])
+def tmin(r): return sum(float(x["step_time_s"]) for x in r) / 60
+vp, vg = vals(pp), vals(gg)
+vrows = "".join(f"<tr><td>{a}</td><td>{x:.3f}</td><td>{y:.3f}</td></tr>\n" for (a, x), (_, y) in zip(vp, vg))
+verl = HEAD.format(title="verl quickstart: PPO vs GRPO (2026-12-19)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>verl quickstart: PPO vs GRPO on GSM8K</h1>
+<p class="meta">2026-12-19 &middot; one run each (no repeats) &middot; small model</p>
+
+<h2>What was run</h2>
+<p>The <a href="https://github.com/verl-project/verl">verl</a> quickstart task (GSM8K, Qwen2.5-0.5B-Instruct, batch 256, 2 epochs = {len(pp)} steps)
+twice: PPO as in the quickstart (GAE advantage with a learned critic), and GRPO (no critic, 5 sampled responses per prompt,
+KL loss with coefficient 0.001). verl commit <code>ce195c9</code>, Docker image <code>verlai/verl:vllm024.dev2</code>, one 96&nbsp;GB GPU on native
+Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross-process weight transfer are not supported there).</p>
+
+<h2>Results</h2>
+<img src="../assets/verl_ppo_vs_grpo.png" alt="PPO vs GRPO: train reward, validation accuracy, accuracy vs time">
+<table><thead><tr><th></th><th>PPO</th><th>GRPO</th></tr></thead><tbody>
+<tr><td>final train reward (step {len(pp)})</td><td>{float(pp[-1]['train_reward']):.3f}</td><td>{float(gg[-1]['train_reward']):.3f}</td></tr>
+<tr><td>first step with train reward &ge; 0.4</td><td>{first_ge(pp, .4)}</td><td>{first_ge(gg, .4)}</td></tr>
+<tr><td>sum of per-step training time</td><td>{tmin(pp):.1f} min</td><td>{tmin(gg):.1f} min ({tmin(gg)/tmin(pp):.1f}&times;)</td></tr>
+</tbody></table>
+<table><thead><tr><th>validation step</th><th>PPO accuracy</th><th>GRPO accuracy</th></tr></thead><tbody>
+{vrows}</tbody></table>
+<p>Per step GRPO learns much faster; per unit of training time PPO reaches about 0.46-0.47 validation accuracy within roughly 11-12 minutes, while GRPO passes that after about 20 minutes and ends higher (0.52-0.53).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The two runs differ in more than the advantage estimator: GRPO also samples 5 responses per prompt (about 5&times; more rollouts per step) and uses a KL loss; the PPO run has no KL term at all (the quickstart's <code>kl_coef</code> has no effect because neither <code>use_kl_in_reward</code> nor <code>use_kl_loss</code> is enabled). This is a comparison of the two recipes, not an ablation.</li>
+<li>One run each, no seeds; a 0.5B model on a single task. Wall-clock times (about 17 vs 63 minutes) include start-up and validation; the 4.8&times; figure above is the sum of per-step times.</li>
+<li>Validation runs at steps 10, 20, 30, 40, 50 and at the last step (58).</li>
+</ul>
+""" + FOOT
+open("2026-12-19/index.html", "w").write(verl)
 
 open("2026-12-20/index.html", "w").write(entry)
 open("index.html", "w").write(index)
