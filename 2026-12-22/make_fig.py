@@ -17,7 +17,7 @@ for n in N:
         ax[k].set_title(ttl, fontsize=10); ax[k].set_xlabel("iteration (2048 steps)")
 ax[2].set_yscale("log"); ax[0].legend(fontsize=8)
 fig.suptitle("CartPole-v1, 10 seeds per configuration: median line, min-max band", fontsize=10)
-fig.tight_layout(); fig.savefig("fig_ablation.png", dpi=150)
+fig.tight_layout(); fig.savefig("../assets/fig_ablation.png", dpi=150)
 
 # Appendix figure: B (GAE) vs B' (1-step TD), both with critic and no clip
 N2 = {"B_gae": "B: + GAE (lambda=0.95)", "Bp_td": "B': critic + 1-step TD"}
@@ -32,4 +32,4 @@ for n in N2:
         ax[k].set_title(ttl, fontsize=10); ax[k].set_xlabel("iteration (2048 steps)")
 ax[0].legend(fontsize=8)
 fig.suptitle("Appendix, 10 seeds: median line, min-max band", fontsize=10)
-fig.tight_layout(); fig.savefig("fig_appendix.png", dpi=150)
+fig.tight_layout(); fig.savefig("../assets/fig_appendix.png", dpi=150)

@@ -164,18 +164,9 @@ a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 """)
 
 
-# 2026-12-22: CartPole ablation. Code and results are copied from the study-notes repository; every number is computed here.
+# 2026-12-22: CartPole ablation. Every number on the page is computed here from 2026-12-22/results.
 import glob, os, re, shutil, statistics as st
-EXP = "../study-notes/rl/experiments/ppo_gae_ablation"
-os.makedirs("2026-12-22/results", exist_ok=True)
-for f in ["PREREG.md", "PREREG_addendum.md", "judge_addendum.py", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py"]:
-    shutil.copy(f"{EXP}/{f}", f"2026-12-22/{f}")
-for f in glob.glob(f"{EXP}/results/*"):
-    shutil.copy(f, "2026-12-22/results/")
-shutil.copy(f"{EXP}/fig_ablation.png", "assets/fig_ablation.png")
-shutil.copy(f"{EXP}/fig_appendix.png", "assets/fig_appendix.png")
-if os.path.exists("2026-12-22/fig_ablation.png"):
-    os.remove("2026-12-22/fig_ablation.png")
+# Code, pre-registrations and per-run results live in 2026-12-22/ (this repository); the page below is generated from them.
 NM = {"A_reinforce": "A: REINFORCE", "B_gae": "B: + GAE", "C_ppo": "C: + PPO clip"}
 R = {n: [json.load(open(f)) for f in sorted(glob.glob(f"2026-12-22/results/{n}_s*.json"))] for n in NM}
 def ff(x):
