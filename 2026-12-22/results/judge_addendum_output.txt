@@ -1,0 +1,11 @@
+config        median_final  mean_final  std_final  min  max  outside  collapse_events
+A_reinforce      317.0       322.8      136.9  141.2  480.2    0.536        101
+B_gae            468.9       429.0       95.1  216.3  500.0    0.541        197
+C_ppo            399.9       377.4      118.3  136.8  500.0    0.037         63
+Bp_td            476.7       407.1      129.4  130.9  500.0    0.389        164
+final per seed (Bp_td): [500, 466, 500, 385, 131, 500, 359, 242, 488, 500]
+MISS F1 median final B' < median final B
+MISS F2 median final B' < median final A
+MISS F3 |outside(B')-outside(B)| < 0.1
+HIT  F4 events(B') > events(C)
+hits 1/4

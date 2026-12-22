@@ -2,12 +2,13 @@
 import argparse, json, os, time
 import numpy as np, torch, torch.nn as nn, gymnasium as gym
 
-CONFIGS = {  # name: (use_gae, use_ppo_clip)
-    "A_reinforce": (False, False),
-    "B_gae": (True, False),
-    "C_ppo": (True, True),
+CONFIGS = {  # name: (use_gae, use_ppo_clip, lambda)
+    "A_reinforce": (False, False, 0.95),
+    "B_gae": (True, False, 0.95),
+    "C_ppo": (True, True, 0.95),
+    "Bp_td": (True, False, 0.0),  # addendum: critic + 1-step TD (GAE with lambda=0)
 }
-GAMMA, LAM, EPS = 0.99, 0.95, 0.2
+GAMMA, EPS = 0.99, 0.2
 STEPS, ITERS, EPOCHS, MB, LR = 2048, 100, 8, 256, 3e-4
 
 
@@ -16,7 +17,7 @@ def mlp(i, o):
 
 
 def run(name, seed):
-    use_gae, use_clip = CONFIGS[name]
+    use_gae, use_clip, LAM = CONFIGS[name]
     torch.manual_seed(seed); np.random.seed(seed); torch.set_num_threads(1)
     env = gym.make("CartPole-v1")
     obs, _ = env.reset(seed=seed)

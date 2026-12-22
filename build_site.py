@@ -168,11 +168,12 @@ a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 import glob, os, re, shutil, statistics as st
 EXP = "../study-notes/rl/experiments/ppo_gae_ablation"
 os.makedirs("2026-12-22/results", exist_ok=True)
-for f in ["PREREG.md", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py"]:
+for f in ["PREREG.md", "PREREG_addendum.md", "judge_addendum.py", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py"]:
     shutil.copy(f"{EXP}/{f}", f"2026-12-22/{f}")
 for f in glob.glob(f"{EXP}/results/*"):
     shutil.copy(f, "2026-12-22/results/")
 shutil.copy(f"{EXP}/fig_ablation.png", "assets/fig_ablation.png")
+shutil.copy(f"{EXP}/fig_appendix.png", "assets/fig_appendix.png")
 if os.path.exists("2026-12-22/fig_ablation.png"):
     os.remove("2026-12-22/fig_ablation.png")
 NM = {"A_reinforce": "A: REINFORCE", "B_gae": "B: + GAE", "C_ppo": "C: + PPO clip"}
@@ -201,6 +202,23 @@ hits = re.search(r"hits (\d+)/(\d+)", J)
 def clean(t): return escape(re.sub(r" \(p=[0-9.]+\)", "", t))
 rows4 = "".join(f"<tr><td>{h}</td><td style='text-align:left'>{clean(t)}</td><td>{'hit' if r.strip()=='HIT' else 'miss'}</td></tr>\n" for r, h, t in hyp)
 A, B, C = S["A_reinforce"], S["B_gae"], S["C_ppo"]
+Rb = [json.load(open(f)) for f in sorted(glob.glob("2026-12-22/results/Bp_td_s*.json"))]
+fb = [st.mean([v for v in r["returns"][-10:] if v == v]) for r in Rb]
+Bp = dict(med=st.median(fb), mean=st.mean(fb), sd=st.stdev(fb), out=st.mean([st.mean(r["outside"]) for r in Rb]), ev=sum(events(r) for r in Rb), n=len(Rb))
+def first200(r):
+    y = ff(r["returns"])
+    for k in range(len(y) - 2):
+        if sum(y[k:k + 3]) / 3 >= 200: return k + 1
+    return None
+def t200(rs):
+    v = [first200(r) for r in rs]; got = [x for x in v if x is not None]
+    return f"{st.median(got):.0f}" if got else "n/a", len(got), len(v)
+tB, tBp = t200(R["B_gae"]), t200(Rb)
+JA = open("2026-12-22/results/judge_addendum_output.txt").read()
+hypA = re.findall(r"^(HIT |MISS) (F\d) (.*)$", JA, re.M)
+hitsA = re.search(r"hits (\d+)/(\d+)", JA)
+rows5 = "".join(f"<tr><td>{h}</td><td style='text-align:left'>{escape(t)}</td><td>{'hit' if r.strip()=='HIT' else 'miss'}</td></tr>\n" for r, h, t in hypA)
+rows6 = "".join(f"<tr><td>{lab}</td><td>{v['med']:.0f}</td><td>{v['mean']:.0f}</td><td>{v['sd']:.0f}</td><td>{v['out']:.3f}</td><td>{v['ev']}</td></tr>\n" for lab, v in [("B: + GAE (&lambda;=0.95)", B), ("B&prime;: critic + 1-step TD (&lambda;=0)", Bp)])
 page = HEAD.format(title="GAE and the PPO clip on CartPole (2026-12-22)", root="../") + f"""
 <p><a href="../">&larr; all notes</a></p>
 <h1>What do GAE and the PPO clip buy? A CartPole ablation</h1>
@@ -257,6 +275,23 @@ The count depends on this definition. Returns are training returns of the stocha
 <ol><li>A harder environment where the final return, not only the stability, should separate C from B.</li>
 <li>Fewer epochs per batch, to see whether B&rsquo;s instability disappears when the policy moves less.</li>
 <li>The same ablation for GRPO-style group advantages.</li></ol>
+
+<h2>Appendix: B&prime;, critic with a 1-step TD advantage (post hoc)</h2>
+<p>Added after the main results were seen, as a follow-up: is it the critic or the multi-step GAE that matters? B&prime; is B with &lambda;=0, so the advantage is the
+1-step TD residual. Nothing else changes (same seeds, 8 epochs, no clip). The predictions were committed before the B&prime; runs
+(<a href="PREREG_addendum.md">PREREG_addendum.md</a>) and scored once by <a href="judge_addendum.py">judge_addendum.py</a>.</p>
+<table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
+<tbody>
+{rows6}</tbody></table>
+<img src="../assets/fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
+<p>Final return is similar, so the last-10-iterations metric does not separate B&prime; from B. The curves do: B&prime; learns much more slowly at first.
+The median iteration at which the 3-iteration average first reaches 200 is {tB[0]} for B ({tB[1]} of {tB[2]} seeds reach it) and {tBp[0]} for B&prime; ({tBp[1]} of {tBp[2]} seeds).
+B&prime;&rsquo;s ratio drift is lower than B&rsquo;s ({Bp['out']:.3f} against {B['out']:.3f}), though its policy also moves less early on, which this
+design cannot separate from the advantage type.</p>
+<h3>Addendum predictions: {hitsA.group(1)} of {hitsA.group(2)} correct</h3>
+<table><thead><tr><th></th><th>prediction</th><th>result</th></tr></thead>
+<tbody>
+{rows5}</tbody></table>
 
 <h2>Files</h2>
 <p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,

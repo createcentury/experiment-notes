@@ -70,6 +70,29 @@ The count depends on this definition. Returns are training returns of the stocha
 <li>Fewer epochs per batch, to see whether B&rsquo;s instability disappears when the policy moves less.</li>
 <li>The same ablation for GRPO-style group advantages.</li></ol>
 
+<h2>Appendix: B&prime;, critic with a 1-step TD advantage (post hoc)</h2>
+<p>Added after the main results were seen, as a follow-up: is it the critic or the multi-step GAE that matters? B&prime; is B with &lambda;=0, so the advantage is the
+1-step TD residual. Nothing else changes (same seeds, 8 epochs, no clip). The predictions were committed before the B&prime; runs
+(<a href="PREREG_addendum.md">PREREG_addendum.md</a>) and scored once by <a href="judge_addendum.py">judge_addendum.py</a>.</p>
+<table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
+<tbody>
+<tr><td>B: + GAE (&lambda;=0.95)</td><td>469</td><td>429</td><td>95</td><td>0.541</td><td>197</td></tr>
+<tr><td>B&prime;: critic + 1-step TD (&lambda;=0)</td><td>477</td><td>407</td><td>129</td><td>0.389</td><td>164</td></tr>
+</tbody></table>
+<img src="../assets/fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
+<p>Final return is similar, so the last-10-iterations metric does not separate B&prime; from B. The curves do: B&prime; learns much more slowly at first.
+The median iteration at which the 3-iteration average first reaches 200 is 6 for B (10 of 10 seeds reach it) and 33 for B&prime; (10 of 10 seeds).
+B&prime;&rsquo;s ratio drift is lower than B&rsquo;s (0.389 against 0.541), though its policy also moves less early on, which this
+design cannot separate from the advantage type.</p>
+<h3>Addendum predictions: 1 of 4 correct</h3>
+<table><thead><tr><th></th><th>prediction</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td style='text-align:left'>median final B&#x27; &lt; median final B</td><td>miss</td></tr>
+<tr><td>F2</td><td style='text-align:left'>median final B&#x27; &lt; median final A</td><td>miss</td></tr>
+<tr><td>F3</td><td style='text-align:left'>|outside(B&#x27;)-outside(B)| &lt; 0.1</td><td>miss</td></tr>
+<tr><td>F4</td><td style='text-align:left'>events(B&#x27;) &gt; events(C)</td><td>hit</td></tr>
+</tbody></table>
+
 <h2>Files</h2>
 <p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
 <a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>.</p>
