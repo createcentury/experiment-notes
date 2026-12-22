@@ -105,7 +105,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <ul class="entries">
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
-<li><a href="https://createcentury.github.io/rl-notes/ppo-gae-ablation/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds (hosted in the RL notes)</li>
+<li><a href="2026-12-22/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds</li>
 </ul>
 """ + FOOT
 
@@ -162,3 +162,19 @@ thead th{border-bottom:2px solid #999}img{max-width:100%;margin:.6rem 0}.meta,.n
 code{background:#f3f3f5;padding:0 .25em;border-radius:3px}footer{margin-top:3rem;color:#555;font-size:.85rem;border-top:1px solid #ddd}
 a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 """)
+
+
+# 2026-12-22: CartPole ablation. Page text, code and results come from the study-notes repository.
+import glob, os, shutil, subprocess
+EXP = "../study-notes/rl/experiments/ppo_gae_ablation"
+os.makedirs("2026-12-22/results", exist_ok=True)
+for f in ["PREREG.md", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py", "fig_ablation.png"]:
+    shutil.copy(f"{EXP}/{f}", f"2026-12-22/{f}")
+for f in glob.glob(f"{EXP}/results/*"):
+    shutil.copy(f, "2026-12-22/results/")
+open("/tmp/exp_head.html", "w").write('<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="../style.css">')
+open("/tmp/exp_before.html", "w").write("<main>")
+open("/tmp/exp_after.html", "w").write(FOOT.replace("</main></body></html>", "</main>"))
+subprocess.run(["pandoc", f"{EXP}/README.md", "-t", "html5", "--standalone", "--metadata", "pagetitle=GAE and the PPO clip on CartPole (2026-12-22)",
+                "--metadata", "lang=en", "-H", "/tmp/exp_head.html", "-B", "/tmp/exp_before.html", "-A", "/tmp/exp_after.html",
+                "-o", "2026-12-22/index.html"], check=True)

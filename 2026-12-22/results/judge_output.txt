@@ -1,0 +1,12 @@
+config        median_final  mean_final  std_final  min  max  outside  collapse_events  nan_iters
+A_reinforce      317.0       322.8      136.9  141.2  480.2    0.536        101        0
+B_gae            468.9       429.0       95.1  216.3  500.0    0.541        197        0
+C_ppo            399.9       377.4      118.3  136.8  500.0    0.037         63        0
+final per seed: {'A_reinforce': [345, 289, 141, 480, 245, 147, 437, 201, 479, 464], 'B_gae': [463, 447, 479, 475, 500, 457, 475, 487, 216, 292], 'C_ppo': [382, 500, 137, 343, 500, 287, 418, 280, 500, 427]}
+MISS H1 median final C >= 400
+MISS H2 median C > median A and MWU one-sided p<0.05 (p=0.2133)
+HIT  H3 outside(C) < 0.5*outside(B)
+HIT  H4 events(A)>events(C) and events(B)>events(C)
+HIT  H5 std_final(B) < std_final(A)
+MISS H6 |median_final(A)-median_final(B)| < 100
+hits 3/6

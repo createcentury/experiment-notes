@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GAE and the PPO clip on CartPole (2026-12-22)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<h1 id="what-do-gae-and-the-ppo-clip-buy-on-cartpole-v1">What do GAE and
+the PPO clip buy on CartPole-v1?</h1>
+<p>Pre-registered in <code>PREREG.md</code>, committed before any run. 3
+configurations x 10 seeds, Mac CPU. Reproduce:
+<code>uv venv --python 3.12 .venv &amp;&amp; uv pip install --python .venv/bin/python torch gymnasium numpy scipy matplotlib &amp;&amp; ./run_all.sh &amp;&amp; .venv/bin/python -I judge.py</code>.
+Numbers below are copied from <code>results/judge_output.txt</code>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>config</th>
+<th>median final</th>
+<th>mean final</th>
+<th>std</th>
+<th>outside [0.8,1.2]</th>
+<th>collapse events (10 seeds)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A REINFORCE</td>
+<td>317.0</td>
+<td>322.8</td>
+<td>136.9</td>
+<td>0.536</td>
+<td>101</td>
+</tr>
+<tr>
+<td>B +GAE</td>
+<td>468.9</td>
+<td>429.0</td>
+<td>95.1</td>
+<td>0.541</td>
+<td>197</td>
+</tr>
+<tr>
+<td>C +PPO clip</td>
+<td>399.9</td>
+<td>377.4</td>
+<td>118.3</td>
+<td>0.037</td>
+<td>63</td>
+</tr>
+</tbody>
+</table>
+<p>Scoring: 3 hits of 6 (H3, H4, H5), 3 misses (H1, H2, H6). - H1 missed
+by 0.1 (C median 399.9 vs threshold 400). - H2 missed: C is not
+significantly better than A (p = 0.21). - H6 missed: GAE alone (B) is
+clearly better than A (median 469 vs 317), against my null expectation.
+- Clip does what it is for: it keeps the ratio inside the trust region
+(0.037 vs 0.54 outside), and has the fewest collapse events. - But in
+this setting B (GAE, no clip) reaches the highest final return, while
+having the most collapse events (197). Final return alone does not show
+that the clip helps here; it reduces instability, not the final
+score.</p>
+<p>Caveats: 10 seeds, one environment, 8 epochs chosen to stress the
+no-clip variants, no tuning of any configuration, training returns
+(stochastic policy). The collapse-event count depends on the definition
+in PREREG.md.</p>
+<figure>
+<img src="fig_ablation.png" alt="curves" />
+<figcaption aria-hidden="true">curves</figcaption>
+</figure>
+<p>Reading the figure (descriptive, not pre-registered): the clipped run
+(C) climbs more slowly than A and B during iterations ~20-60 (median
+roughly 250-450 against ~350-500), while its ratio stays within about
+0.3 of 1; A and B reach ratio deviations of 10 or more (log axis).
+Min-max bands over 10 seeds overlap heavily for returns, which is
+consistent with the non-significant H2.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main>
+</body>
+</html>
