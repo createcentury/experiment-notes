@@ -105,6 +105,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <ul class="entries">
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
+<li><a href="https://createcentury.github.io/rl-notes/ppo-gae-ablation/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds (hosted in the RL notes)</li>
 </ul>
 """ + FOOT
 
