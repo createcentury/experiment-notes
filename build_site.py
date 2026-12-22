@@ -67,16 +67,16 @@ answers at &rho; = 0.6 and 0.8 that were worth giving.</li>
 {rows}</tbody></table>
 <p class="note">&dagger; Thinking was not switched off: 31% of outputs hit the 384-token limit, so this row is not comparable.
 With 300 questions per ratio the standard error is about 3 points.</p>
-<img src="../assets/fig_vanilla.png" alt="Vanilla accuracy and answer rate by ratio">
+<img src="fig_vanilla.png" alt="Vanilla accuracy and answer rate by ratio">
 
 <h3>Training dynamics</h3>
-<img src="../assets/fig_training.png" alt="Training reward and validation">
+<img src="fig_training.png" alt="Training reward and validation">
 
 <h3>Gemma-3-12B, &alpha;=0, &beta;=0.5: before &rarr; after 100 steps</h3>
 <table><thead><tr><th>&rho;</th><th>answer rate</th><th>accuracy (all)</th><th>mean reward</th></tr></thead>
 <tbody>
 {rows2}</tbody></table>
-<img src="../assets/fig_before_after.png" alt="Per-ratio behaviour before and after training">
+<img src="fig_before_after.png" alt="Per-ratio behaviour before and after training">
 
 <h2>Engineering notes</h2>
 <ul>
@@ -133,7 +133,7 @@ KL loss with coefficient 0.001). verl commit <code>ce195c9</code>, Docker image 
 Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross-process weight transfer are not supported there).</p>
 
 <h2>Results</h2>
-<img src="../assets/verl_ppo_vs_grpo.png" alt="PPO vs GRPO: train reward, validation accuracy, accuracy vs time">
+<img src="verl_ppo_vs_grpo.png" alt="PPO vs GRPO: train reward, validation accuracy, accuracy vs time">
 <table><thead><tr><th></th><th>PPO</th><th>GRPO</th></tr></thead><tbody>
 <tr><td>final train reward (step {len(pp)})</td><td>{float(pp[-1]['train_reward']):.3f}</td><td>{float(gg[-1]['train_reward']):.3f}</td></tr>
 <tr><td>first step with train reward &ge; 0.4</td><td>{first_ge(pp, .4)}</td><td>{first_ge(gg, .4)}</td></tr>
@@ -245,7 +245,7 @@ C&rsquo;s final return is not significantly above A&rsquo;s (one-sided Mann-Whit
 {rows3}</tbody></table>
 <p class="note">Collapse event: after the 3-iteration moving average first reaches 200, an iteration where it is below half of its running maximum; counted over all iterations and seeds.
 The count depends on this definition. Returns are training returns of the stochastic policy.</p>
-<img src="../assets/fig_ablation.png" alt="Return, ratio fraction and maximum ratio deviation per iteration for the three configurations">
+<img src="fig_ablation.png" alt="Return, ratio fraction and maximum ratio deviation per iteration for the three configurations">
 <p class="note">Median line and min&ndash;max band over {A['n']} seeds. The clipped run climbs more slowly than A and B during iterations 20&ndash;60 (read off the figure, not pre-registered).</p>
 
 <h3>Pre-registered predictions: {hits.group(1)} of {hits.group(2)} correct</h3>
@@ -274,7 +274,7 @@ The count depends on this definition. Returns are training returns of the stocha
 <table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
 <tbody>
 {rows6}</tbody></table>
-<img src="../assets/fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
+<img src="fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
 <p>Final return is similar, so the last-10-iterations metric does not separate B&prime; from B. The curves do: B&prime; learns much more slowly at first.
 The median iteration at which the 3-iteration average first reaches 200 is {tB[0]} for B ({tB[1]} of {tB[2]} seeds reach it) and {tBp[0]} for B&prime; ({tBp[1]} of {tBp[2]} seeds).
 B&prime;&rsquo;s ratio drift is lower than B&rsquo;s ({Bp['out']:.3f} against {B['out']:.3f}), though its policy also moves less early on, which this

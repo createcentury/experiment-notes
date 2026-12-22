@@ -42,7 +42,7 @@ C&rsquo;s final return is not significantly above A&rsquo;s (one-sided Mann-Whit
 </tbody></table>
 <p class="note">Collapse event: after the 3-iteration moving average first reaches 200, an iteration where it is below half of its running maximum; counted over all iterations and seeds.
 The count depends on this definition. Returns are training returns of the stochastic policy.</p>
-<img src="../assets/fig_ablation.png" alt="Return, ratio fraction and maximum ratio deviation per iteration for the three configurations">
+<img src="fig_ablation.png" alt="Return, ratio fraction and maximum ratio deviation per iteration for the three configurations">
 <p class="note">Median line and min&ndash;max band over 10 seeds. The clipped run climbs more slowly than A and B during iterations 20&ndash;60 (read off the figure, not pre-registered).</p>
 
 <h3>Pre-registered predictions: 3 of 6 correct</h3>
@@ -79,7 +79,7 @@ The count depends on this definition. Returns are training returns of the stocha
 <tr><td>B: + GAE (&lambda;=0.95)</td><td>469</td><td>429</td><td>95</td><td>0.541</td><td>197</td></tr>
 <tr><td>B&prime;: critic + 1-step TD (&lambda;=0)</td><td>477</td><td>407</td><td>129</td><td>0.389</td><td>164</td></tr>
 </tbody></table>
-<img src="../assets/fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
+<img src="fig_appendix.png" alt="Return and ratio fraction for B and B-prime">
 <p>Final return is similar, so the last-10-iterations metric does not separate B&prime; from B. The curves do: B&prime; learns much more slowly at first.
 The median iteration at which the 3-iteration average first reaches 200 is 6 for B (10 of 10 seeds reach it) and 33 for B&prime; (10 of 10 seeds).
 B&prime;&rsquo;s ratio drift is lower than B&rsquo;s (0.389 against 0.541), though its policy also moves less early on, which this

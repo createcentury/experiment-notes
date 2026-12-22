@@ -21,7 +21,7 @@ ax[1].set_title("Answer rate (vanilla)")
 for a in ax:
     a.set_xlabel("fraction of the question shown"); a.grid(alpha=.3)
 ax[0].set_ylabel("rate"); ax[0].legend(fontsize=7, frameon=False)
-fig.tight_layout(); fig.savefig("assets/fig_vanilla.png", dpi=150); plt.close(fig)
+fig.tight_layout(); fig.savefig("2026-12-20/fig_vanilla.png", dpi=150); plt.close(fig)
 
 # before / after for Gemma-12B
 b = load("gemma3_12b"); a = load("trained_prefix_abstain")
@@ -32,7 +32,7 @@ for key, title, i in [("answered", "Answer rate", 0), ("correct", "Accuracy over
     ax[i].set_title(title, fontsize=9); ax[i].set_xlabel("fraction shown"); ax[i].grid(alpha=.3)
 ax[0].legend(fontsize=7, frameon=False)
 ax[2].axhline(0, color="k", lw=.6)
-fig.tight_layout(); fig.savefig("assets/fig_before_after.png", dpi=150); plt.close(fig)
+fig.tight_layout(); fig.savefig("2026-12-20/fig_before_after.png", dpi=150); plt.close(fig)
 
 # training dynamics
 s12 = [float(x) for x in open("data/train_score_12b.txt").read().split()]
@@ -52,7 +52,7 @@ for v, c, n in [(v3, "#999999", "Qwen2.5-3B"), (v12, "#D55E00", "Gemma-3-12B")]:
     ax[1].plot(ks, [v[k][1] for k in ks], marker="x", ls="--", color=c, label=n + " accuracy (all)")
 ax[1].set_title("Validation (1,500 rows, mixed ratios)", fontsize=9); ax[1].set_xlabel("step")
 ax[1].legend(fontsize=6.5, frameon=False); ax[1].grid(alpha=.3)
-fig.tight_layout(); fig.savefig("assets/fig_training.png", dpi=150); plt.close(fig)
+fig.tight_layout(); fig.savefig("2026-12-20/fig_training.png", dpi=150); plt.close(fig)
 
 # numbers for the table, from code
 for t, n in models + [("swallow8b", "Qwen3-Swallow-8B"), ("trained_prefix_abstain", "trained")]:
