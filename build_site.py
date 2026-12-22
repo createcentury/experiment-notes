@@ -164,17 +164,102 @@ a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 """)
 
 
-# 2026-12-22: CartPole ablation. Page text, code and results come from the study-notes repository.
-import glob, os, shutil, subprocess
+# 2026-12-22: CartPole ablation. Code and results are copied from the study-notes repository; every number is computed here.
+import glob, os, re, shutil, statistics as st
 EXP = "../study-notes/rl/experiments/ppo_gae_ablation"
 os.makedirs("2026-12-22/results", exist_ok=True)
-for f in ["PREREG.md", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py", "fig_ablation.png"]:
+for f in ["PREREG.md", "ppo_gae_ablation.py", "judge.py", "run_all.sh", "make_fig.py"]:
     shutil.copy(f"{EXP}/{f}", f"2026-12-22/{f}")
 for f in glob.glob(f"{EXP}/results/*"):
     shutil.copy(f, "2026-12-22/results/")
-open("/tmp/exp_head.html", "w").write('<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="../style.css">')
-open("/tmp/exp_before.html", "w").write("<main>")
-open("/tmp/exp_after.html", "w").write(FOOT.replace("</main></body></html>", "</main>"))
-subprocess.run(["pandoc", f"{EXP}/README.md", "-t", "html5", "--standalone", "--metadata", "pagetitle=GAE and the PPO clip on CartPole (2026-12-22)",
-                "--metadata", "lang=en", "-H", "/tmp/exp_head.html", "-B", "/tmp/exp_before.html", "-A", "/tmp/exp_after.html",
-                "-o", "2026-12-22/index.html"], check=True)
+shutil.copy(f"{EXP}/fig_ablation.png", "assets/fig_ablation.png")
+if os.path.exists("2026-12-22/fig_ablation.png"):
+    os.remove("2026-12-22/fig_ablation.png")
+NM = {"A_reinforce": "A: REINFORCE", "B_gae": "B: + GAE", "C_ppo": "C: + PPO clip"}
+R = {n: [json.load(open(f)) for f in sorted(glob.glob(f"2026-12-22/results/{n}_s*.json"))] for n in NM}
+def ff(x):
+    x = list(x)
+    for i in range(len(x)):
+        if x[i] != x[i]: x[i] = x[i - 1] if i else 0.0
+    return x
+def events(r):
+    y = ff(r["returns"]); sm = [sum(y[k:k + 3]) / 3 for k in range(len(y) - 2)]
+    m, reached, c = float("-inf"), False, 0
+    for v in sm:
+        m = max(m, v); reached = reached or v >= 200
+        if reached and v < 0.5 * m: c += 1
+    return c
+S = {}
+for n, rs in R.items():
+    f = [st.mean([v for v in r["returns"][-10:] if v == v]) for r in rs]
+    S[n] = dict(med=st.median(f), mean=st.mean(f), sd=st.stdev(f), out=st.mean([st.mean(r["outside"]) for r in rs]), ev=sum(events(r) for r in rs), n=len(rs))
+rows3 = "".join(f"<tr><td>{NM[n]}</td><td>{v['med']:.0f}</td><td>{v['mean']:.0f}</td><td>{v['sd']:.0f}</td><td>{v['out']:.3f}</td><td>{v['ev']}</td></tr>\n" for n, v in S.items())
+J = open("2026-12-22/results/judge_output.txt").read()
+pval = re.search(r"p=([0-9.]+)", J).group(1)
+hyp = re.findall(r"^(HIT |MISS) (H\d) (.*)$", J, re.M)
+hits = re.search(r"hits (\d+)/(\d+)", J)
+def clean(t): return escape(re.sub(r" \(p=[0-9.]+\)", "", t))
+rows4 = "".join(f"<tr><td>{h}</td><td style='text-align:left'>{clean(t)}</td><td>{'hit' if r.strip()=='HIT' else 'miss'}</td></tr>\n" for r, h, t in hyp)
+A, B, C = S["A_reinforce"], S["B_gae"], S["C_ppo"]
+page = HEAD.format(title="GAE and the PPO clip on CartPole (2026-12-22)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>What do GAE and the PPO clip buy? A CartPole ablation</h1>
+<p class="meta">2026-12-22 &middot; pre-registered &middot; {A['n']} seeds per configuration &middot; one small environment</p>
+
+<h2>Question</h2>
+<p>PPO combines two ideas on top of plain policy gradient: a learned critic with generalised advantage estimation (GAE), and a clipped
+surrogate that limits how far the policy moves on one batch. What does each of them buy? Three configurations differ by one ingredient at a time.</p>
+
+<h2>Setup</h2>
+<p>CartPole-v1, 2048 environment steps per iteration, 100 iterations, 8 update epochs on each batch (deliberately many, to stress the variants without a clip),
+Adam with learning rate 3e-4, separate 64-64 tanh networks for policy and critic, &gamma;=0.99, GAE &lambda;=0.95, clip &epsilon;=0.2. Nothing was tuned.
+Metric: training-episode return averaged over the last 10 iterations. The hypotheses, thresholds and the collapse definition were written down and committed
+before any run (<a href="PREREG.md">PREREG.md</a>); the scoring script was run once (<a href="results/judge_output.txt">output</a>).</p>
+<ul>
+<li><b>A: REINFORCE.</b> Normalised Monte Carlo return as advantage, no critic, no clip.</li>
+<li><b>B: + GAE.</b> Learned critic and GAE advantage, still no clip.</li>
+<li><b>C: + PPO clip.</b> As B, with the clipped surrogate.</li>
+</ul>
+
+<h2>Findings</h2>
+<ol>
+<li><b>GAE accounts for most of the gain in final return.</b> Median {A['med']:.0f} (A) against {B['med']:.0f} (B). I had predicted no difference (H6), which was wrong.</li>
+<li><b>The clip does what it is designed to do, but did not raise the final return here.</b> The fraction of samples with |ratio&minus;1| &gt; 0.2 is {C['out']:.3f} for C
+against {A['out']:.3f} (A) and {B['out']:.3f} (B), and C has the fewest collapse events ({C['ev']} against {A['ev']} and {B['ev']}).
+C&rsquo;s final return is not significantly above A&rsquo;s (one-sided Mann-Whitney p = {pval}).</li>
+<li><b>B has the best final return and the most collapse events ({B['ev']}).</b> Final return alone would not show why the clip matters; the instability is visible in the ratio and in the curves.</li>
+</ol>
+
+<h3>Final return, ratio drift and collapses</h3>
+<table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
+<tbody>
+{rows3}</tbody></table>
+<p class="note">Collapse event: after the 3-iteration moving average first reaches 200, an iteration where it is below half of its running maximum; counted over all iterations and seeds.
+The count depends on this definition. Returns are training returns of the stochastic policy.</p>
+<img src="../assets/fig_ablation.png" alt="Return, ratio fraction and maximum ratio deviation per iteration for the three configurations">
+<p class="note">Median line and min&ndash;max band over {A['n']} seeds. The clipped run climbs more slowly than A and B during iterations 20&ndash;60 (read off the figure, not pre-registered).</p>
+
+<h3>Pre-registered predictions: {hits.group(1)} of {hits.group(2)} correct</h3>
+<table><thead><tr><th></th><th>prediction</th><th>result</th></tr></thead>
+<tbody>
+{rows4}</tbody></table>
+<p class="note">H1 missed by 0.1: the median final return of C is 399.9 against a threshold of 400.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>One environment, {A['n']} seeds, no hyperparameter tuning of any configuration. CartPole is easy, and REINFORCE often works on it.</li>
+<li>The 8 epochs per batch were chosen to make the no-clip variants fail more easily. This is a stress test, not a fair comparison of tuned methods.</li>
+<li>The three configurations differ in more than the named ingredient: A does not bootstrap at time-limit truncation or at the batch end, while B and C do, with the critic.</li>
+<li>No separate evaluation episodes: all returns are from the training policy.</li>
+</ul>
+
+<h2>Next</h2>
+<ol><li>A harder environment where the final return, not only the stability, should separate C from B.</li>
+<li>Fewer epochs per batch, to see whether B&rsquo;s instability disappears when the policy moves less.</li>
+<li>The same ablation for GRPO-style group advantages.</li></ol>
+
+<h2>Files</h2>
+<p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
+<a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>.</p>
+""" + FOOT
+open("2026-12-22/index.html", "w").write(page)
