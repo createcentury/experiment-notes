@@ -1,0 +1,18 @@
+[project]
+name = "quiz-optstop"
+version = "0.1.0"
+description = "Buzzer-quiz x optimal stopping x RLVR: minimal GRPO experiment with verl"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=3.0",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
