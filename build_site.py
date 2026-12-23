@@ -97,6 +97,9 @@ With 300 questions per ratio the standard error is about 3 points.</p>
 <ol><li>Confidence-threshold baseline on the untrained model (no training needed).</li>
 <li>A real optimal-stopping formulation with a WAIT action and word-by-word evaluation.</li>
 <li>Several seeds and &beta; values, a second dataset.</li></ol>
+
+<h2>Files</h2>
+<p>Code: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-20/code">code/</a> (<a href="code/build_dataset.py">build_dataset.py</a>, <a href="code/reward_fn.py">reward_fn.py</a>, <a href="code/run_grpo.sh">run_grpo.sh</a>, <a href="code/eval_vllm.py">eval_vllm.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-20/code/tests">tests</a>). Re-checked: the 41 unit tests pass and the dataset rebuilds to identical rows; the GRPO and evaluation runs were not re-run.</p>
 """ + FOOT
 
 index = HEAD.format(title="ML experiment notes", root="") + """
@@ -149,6 +152,9 @@ Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross
 <li>One run each, no seeds; a 0.5B model on a single task. Wall-clock times (about 17 vs 63 minutes) include start-up and validation; the 4.8&times; figure above is the sum of per-step times.</li>
 <li>Validation runs at steps 10, 20, 30, 40, 50 and at the last step (58).</li>
 </ul>
+
+<h2>Files</h2>
+<p>Launch scripts: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-19/code">code/</a> (<a href="code/inner_ppo.sh">inner_ppo.sh</a>, <a href="code/inner_grpo.sh">inner_grpo.sh</a>, <a href="code/run_docker.sh">run_docker.sh</a>), metrics: <a href="../data/verl/ppo_metrics.csv">PPO</a>, <a href="../data/verl/grpo_metrics.csv">GRPO</a>. The scripts are the originals; this note was not re-run.</p>
 """ + FOOT
 open("2026-12-19/index.html", "w").write(verl)
 
@@ -286,6 +292,6 @@ design cannot separate from the advantage type.</p>
 
 <h2>Files</h2>
 <p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>.</p>
+<a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
 """ + FOOT
 open("2026-12-22/index.html", "w").write(page)

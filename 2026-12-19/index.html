@@ -38,6 +38,9 @@ Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross
 <li>One run each, no seeds; a 0.5B model on a single task. Wall-clock times (about 17 vs 63 minutes) include start-up and validation; the 4.8&times; figure above is the sum of per-step times.</li>
 <li>Validation runs at steps 10, 20, 30, 40, 50 and at the last step (58).</li>
 </ul>
+
+<h2>Files</h2>
+<p>Launch scripts: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-19/code">code/</a> (<a href="code/inner_ppo.sh">inner_ppo.sh</a>, <a href="code/inner_grpo.sh">inner_grpo.sh</a>, <a href="code/run_docker.sh">run_docker.sh</a>), metrics: <a href="../data/verl/ppo_metrics.csv">PPO</a>, <a href="../data/verl/grpo_metrics.csv">GRPO</a>. The scripts are the originals; this note was not re-run.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
 assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
 <code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>
