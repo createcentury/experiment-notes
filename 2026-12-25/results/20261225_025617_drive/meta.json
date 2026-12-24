@@ -1,0 +1,28 @@
+{
+ "wall_start": "2026-12-25 02:56:17",
+ "infer_ms": {
+  "median": 14.7,
+  "p95": 23.6,
+  "max": 38.3
+ },
+ "src_rows": {
+  "human": 12434,
+  "policy": 17552,
+  "intervene": 5928
+ },
+ "tags": {
+  "course": "course1_unnamed",
+  "character": "Mario",
+  "kart": null,
+  "mode": null,
+  "settings": null,
+  "note": "HG-DAgger round2, pi2 (pi0 + 2 drive sessions)"
+ },
+ "policy": {
+  "k": 4,
+  "size": [
+   128,
+   72
+  ]
+ }
+}
