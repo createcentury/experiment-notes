@@ -1,0 +1,5 @@
+{"event": "start", "args": {"verifier": "lenient", "kl": 0.0, "G": 8, "B": 16, "steps": 3, "eval_every": 0, "n_val": 300, "max_new": 300, "lr": 1e-06, "clip": 0.2, "seed": 0, "micro": 4, "out": "runs/grpomini_smoke_12241258.jsonl"}}
+{"event": "step", "step": 1, "train_reward": 0.4765625, "train_strict": 0.3359375, "train_numtok": 19.078125, "train_len": 263.6875, "kl": 0.0008990765836642822, "sec": 33.98666429519653, "peak_vram_gb": 10.768010139465332, "rss_gb": 3.6001548767089844}
+{"event": "step", "step": 2, "train_reward": 0.359375, "train_strict": 0.1484375, "train_numtok": 21.203125, "train_len": 274.9453125, "kl": 0.0009052312161657028, "sec": 17.50058150291443, "peak_vram_gb": 11.31059980392456, "rss_gb": 3.6001548767089844}
+{"event": "step", "step": 3, "train_reward": 0.2421875, "train_strict": 0.1796875, "train_numtok": 21.140625, "train_len": 279.8984375, "kl": 0.0009526397770969197, "sec": 18.36912751197815, "peak_vram_gb": 11.391292572021484, "rss_gb": 3.6001548767089844}
+{"event": "done"}

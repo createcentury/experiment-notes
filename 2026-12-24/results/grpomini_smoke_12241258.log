@@ -1,0 +1,12 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:40,  7.09it/s]Loading weights:  91%|█████████ | 263/290 [00:00<00:00, 1317.29it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1131.54it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 32401.39it/s]
+Using the latest cached version of the dataset since openai/gsm8k couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'main' at /hf/datasets/openai___gsm8k/main/0.0.0/740312add88f781978c0658806c59bc2815b9866 (last modified on Thu Dec 24 03:00:15 2026).
+{"event": "start", "args": {"verifier": "lenient", "kl": 0.0, "G": 8, "B": 16, "steps": 3, "eval_every": 0, "n_val": 300, "max_new": 300, "lr": 1e-06, "clip": 0.2, "seed": 0, "micro": 4, "out": "runs/grpomini_smoke_12241258.jsonl"}}
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+{"event": "step", "step": 1, "train_reward": 0.4765625, "train_strict": 0.3359375, "train_numtok": 19.078125, "train_len": 263.6875, "kl": 0.0008990765836642822, "sec": 33.98666429519653, "peak_vram_gb": 10.768010139465332, "rss_gb": 3.6001548767089844}
+{"event": "step", "step": 2, "train_reward": 0.359375, "train_strict": 0.1484375, "train_numtok": 21.203125, "train_len": 274.9453125, "kl": 0.0009052312161657028, "sec": 17.50058150291443, "peak_vram_gb": 11.31059980392456, "rss_gb": 3.6001548767089844}
+{"event": "step", "step": 3, "train_reward": 0.2421875, "train_strict": 0.1796875, "train_numtok": 21.140625, "train_len": 279.8984375, "kl": 0.0009526397770969197, "sec": 18.36912751197815, "peak_vram_gb": 11.391292572021484, "rss_gb": 3.6001548767089844}
+{"event": "done"}
+DOCKER_EXIT 0

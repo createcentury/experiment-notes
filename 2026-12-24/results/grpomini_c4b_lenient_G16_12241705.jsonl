@@ -1,0 +1,3 @@
+{"event": "start", "args": {"verifier": "lenient", "kl": 0.0, "G": 16, "B": 16, "steps": 150, "eval_every": 25, "n_val": 300, "max_new": 400, "lr": 1e-06, "clip": 0.2, "seed": 0, "micro": 4, "out": "runs/grpomini_c4b_lenient_G16_12241705.jsonl"}}
+{"event": "eval", "step": 0, "val_strict": 0.41, "val_lenient": 0.5233333333333333, "val_numtok": 21.433333333333334, "val_len": 292.0366666666667}
+{"event": "step", "step": 1, "train_reward": 0.45703125, "train_strict": 0.33984375, "train_numtok": 20.0625, "train_len": 298.94921875, "kl": 0.0008242769408752793, "sec": 48.624181032180786, "peak_vram_gb": 11.497775077819824, "rss_gb": 3.6034164428710938}
