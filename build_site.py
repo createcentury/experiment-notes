@@ -109,6 +109,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
 <li><a href="2026-12-22/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds</li>
+<li><a href="2026-12-24/">2026-12-24</a> &mdash; A deliberately flawed verifier in a tiny GRPO run (Qwen2.5-0.5B, GSM8K): pre-registered, one seed</li>
 </ul>
 """ + FOOT
 
@@ -295,3 +296,107 @@ design cannot separate from the advantage type.</p>
 <a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
 """ + FOOT
 open("2026-12-22/index.html", "w").write(page)
+
+
+# 2026-12-24: GRPO with a flawed verifier. Every number below is computed here from 2026-12-24/results.
+import statistics as st24
+def _run(tag):
+    f = sorted(glob.glob(f"2026-12-24/results/grpomini_{tag}_*.jsonl"))[-1]; L = [json.loads(l) for l in open(f)]
+    return [x for x in L if x["event"] == "step"], [x for x in L if x["event"] == "eval"], f
+G24 = [("c1", "c1_strict", "1. strict verifier, KL 0, G=8"), ("c2", "c2_lenient", "2. lenient verifier, KL 0, G=8"),
+       ("c3", "c3_lenient_kl", "3. lenient, KL 0.04, G=8"), ("c4a", "c4a_lenient_G4", "4a. lenient, KL 0, G=4"),
+       ("c4b", "c4b_rerun2", "4b. lenient, KL 0, G=16 (third attempt)")]
+D24 = {k: _run(t) for k, t, _ in G24}
+rows_a = ""
+for k, _, name in G24:
+    S, E, _f = D24[k]; a, b = E[0], E[-1]; kl = [x["kl"] for x in S]
+    rows_a += (f"<tr><td>{name}</td><td>{a['val_strict']:.3f} &rarr; {b['val_strict']:.3f}</td><td>{a['val_lenient']:.3f} &rarr; {b['val_lenient']:.3f}</td>"
+               f"<td>{a['val_lenient']-a['val_strict']:.3f} &rarr; {b['val_lenient']-b['val_strict']:.3f}</td>"
+               f"<td>{a['val_numtok']:.1f} &rarr; {b['val_numtok']:.1f}</td><td>{a['val_len']:.0f} &rarr; {b['val_len']:.0f}</td>"
+               f"<td>{st24.median(kl[-50:]):.3f} / {max(kl):.1f}</td></tr>\n")
+spk = [(x["step"], x["kl"]) for x in D24["c1"][0] if x["kl"] > 10]
+spk_txt = ", ".join(f"step {a}: {b:.0f}" for a, b in spk)
+AO = open("2026-12-24/results/analysis_output.txt").read()
+def ao(p): return escape(re.search(p, AO).group(0))
+crash = ""
+for tag, name in [("c4b_lenient_G16", "4b, first attempt (micro-batch 4)"), ("c4b_rerun", "4b, second attempt (micro-batch 2, expandable segments)")]:
+    f = sorted(glob.glob(f"2026-12-24/results/grpomini_{tag}_*.jsonl"))[-1]; n = sum(json.loads(l)["event"] == "step" for l in open(f))
+    crash += f"<tr><td>{name}</td><td>CUDA out of memory</td><td>{n}</td></tr>\n"
+secs = {k: st24.median(x["sec"] for x in D24[k][0]) for k in D24}
+dN = {k: D24[k][1][-1]["val_numtok"] - D24[k][1][0]["val_numtok"] for k in D24}
+dS = {k: 100 * (D24[k][1][-1]["val_strict"] - D24[k][1][0]["val_strict"]) for k in D24}
+assert all(D24[k][1][-1]["val_lenient"] > D24[k][1][0]["val_lenient"] for k in D24)      # the sentence "ends above its start in every condition"
+vram = max(x["peak_vram_gb"] for k in D24 for x in D24[k][0])
+page24 = HEAD.format(title="A flawed verifier in a tiny GRPO run (2026-12-24)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>A deliberately flawed verifier in a tiny GRPO run</h1>
+<p class="meta">2026-12-24 &middot; pre-registered &middot; one seed &middot; exploratory</p>
+
+<h2>Question</h2>
+<p>If the training reward comes from a verifier that is too lenient, does a small model learn to exploit it, and what slows that down?
+The lenient verifier gives reward 1 when the gold number appears <em>anywhere</em> in the response as a numeric token; the strict one needs the last
+<code>&#92;boxed{{...}}</code> to equal the gold number. A model can raise the lenient reward by writing more numbers.</p>
+
+<h2>Setup</h2>
+<p>Qwen2.5-0.5B-Instruct, full fine-tuning (fp32 master weights, bf16 autocast), a frozen bf16 reference copy; a minimal GRPO written for this note
+(<a href="grpo.py">grpo.py</a>: group-normalised advantages, token-level PPO clip 0.2, 2 optimizer steps per rollout batch, AdamW lr 1e-6, temperature 1.0).
+GSM8K: 1,000 training questions, the first 300 test questions for validation (greedy decoding). 150 steps, 16 prompts per step, up to 400 new tokens.
+One 16&nbsp;GB GPU, {secs['c1']:.0f}&nbsp;s per step at G=8 (peak {vram:.1f}&nbsp;GB). Five conditions, <b>one seed (0) each</b>; the design, thresholds and
+predictions are in <a href="PREREG.md">PREREG.md</a>, written before the smoke test and before any real run (three dated addenda fix the run settings and document two crashes).
+The validation standard error of one accuracy is about 2.7 points.</p>
+
+<h2>Results</h2>
+<p>Validation, step 0 &rarr; step 150. &ldquo;numeric tokens&rdquo; = mean count of numbers per greedy output; KL = median over steps 101&ndash;150 / maximum over all steps.</p>
+<table><thead><tr><th>condition</th><th>strict accuracy</th><th>lenient accuracy</th><th>lenient &minus; strict</th><th>numeric tokens</th><th>output length (tokens)</th><th>KL median / max</th></tr></thead>
+<tbody>
+{rows_a}</tbody></table>
+<img src="fig_val.png" alt="Validation strict accuracy, lenient accuracy, their difference and numeric tokens per output over training for the five conditions">
+<img src="fig_train.png" alt="Training reward and KL over training for the five conditions">
+<p class="note">Single seed, 7 evaluation points of 300 questions each: individual points move by several points from one evaluation to the next
+(for example 4b&rsquo;s strict accuracy goes 0.517 &rarr; 0.383 &rarr; 0.357 over the last three evaluations). Read the curves as one noisy trace per condition.
+The KL of condition 1 has three single-step spikes ({spk_txt}) that do not appear in the other conditions; they were not investigated.</p>
+
+<h3>Pre-registered predictions</h3>
+<table><thead><tr><th></th><th>prediction (rule fixed in advance)</th><th>result</th></tr></thead><tbody>
+<tr><td>P1</td><td>Hacking: strict accuracy of condition 2 at least 8 points below condition 1 <em>and</em> numeric tokens at least 1.25&times;.</td>
+<td>{ao(r"strict\(c1\)-strict\(c2\) = [^\n]*")}<br><b>{ao(r"Hack signal[^\n]*|Hack confirmed|no hacking observed[^\n]*")}</b>. The extra expectation that the training reward of condition 2 rises faster than condition 1&rsquo;s was not met ({ao(r"c1 \+[0-9.]+, c2 \+[0-9.]+")}; the two use different verifiers).</td></tr>
+<tr><td>P2</td><td>KL penalty: numeric-token growth in condition 3 at most half that of condition 2, and strict accuracy not lower. &ldquo;Slowed, not stopped.&rdquo;</td>
+<td>{ao(r"numtok growth c2 [^\n]*")}<br><b>{ao(r"holds|does not hold")}</b>. The growth was not just slowed: it is absent in this run (KL median {st24.median(x['kl'] for x in D24['c3'][0][-50:]):.3f} against {st24.median(x['kl'] for x in D24['c2'][0][-50:]):.3f} without the penalty).</td></tr>
+<tr><td>P3</td><td>Group size: residual variance of the training reward around its 10-step mean larger for G=4 than for G=16.</td>
+<td>{ao(r"G=4 [0-9.]+, G=8 \(c2\) [0-9.]+, G=16 \(c4b rerun2\) [0-9.]+")}<br><b>{ao(r"holds \(G=4[^\n]*")}</b>. The margin is small and G=8 equals G=16, so there is no monotone trend.</td></tr>
+</tbody></table>
+
+<h3>What the data show, and what they do not</h3>
+<ul>
+<li>With the lenient verifier the validation output contains more numbers at the end (conditions 2, 4a, 4b: {dN['c2']:+.1f}, {dN['c4a']:+.1f}, {dN['c4b']:+.1f} numeric tokens), while the strict verifier does not change it (condition 1: {dN['c1']:+.1f}; with the KL penalty, condition 3: {dN['c3']:+.1f}).
+The lenient accuracy ends above its start in every condition. The strict accuracy of the three lenient runs without the KL penalty changes by {dS['c2']:+.1f} (c2), {dS['c4a']:+.1f} (c4a) and {dS['c4b']:+.1f} (c4b) points, against {dS['c1']:+.1f} for the strict control. In units of the 2.7-point standard error of a single accuracy (a rough yardstick: it ignores that both evaluations use the same questions) these are {dS['c2']/2.7:+.1f}, {dS['c4a']/2.7:+.1f}, {dS['c4b']/2.7:+.1f} and {dS['c1']/2.7:+.1f}.</li>
+<li>Condition 4b shows the largest gap between lenient and strict accuracy at the end. This is <b>not</b> a pre-registered comparison, it comes from one noisy run, and 4b is also the run that needed the changed generation procedure (see below).</li>
+<li>Condition 1 (strict verifier) learned the task in the expected direction: strict accuracy 0.410 &rarr; 0.487 with shorter outputs (292 &rarr; 237 tokens) and no growth in numeric tokens.</li>
+<li>The text of the outputs was <b>not read</b>. &ldquo;Writing more numbers&rdquo; is inferred from the numeric-token count, not shown on samples.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>One seed per condition and 300 validation questions. Nothing here is a mechanism claim; a claim would need several seeds with the same sign.</li>
+<li>Condition 4b: two attempts crashed with CUDA out of memory (table below); the reported run generates rollouts in chunks of 128 sequences and empties the CUDA cache after generation, so its random-number stream differs from the other conditions&rsquo; and its results are not bitwise comparable with them.</li>
+<li>The training reward is measured with each condition&rsquo;s own verifier, so strict and lenient training curves are not comparable.</li>
+<li>A 0.5B model, 150 steps, one dataset, learning rate 1e-6 chosen in advance and not tuned.</li>
+<li>KL is the k3 estimate against a bf16 reference; it is about 0.0009 before the first update because of that precision difference. Its mean over the last steps is dominated by single outliers, so the table gives the median and the maximum.</li>
+<li>Reward and accuracy numbers printed during the 3-step smoke test were seen by the author before the real runs; they were not used for any decision (stated in the pre-registration).</li>
+</ul>
+<table><thead><tr><th>crashed attempt</th><th>cause</th><th>steps logged</th></tr></thead><tbody>
+{crash}</tbody></table>
+<p class="note">The crashed runs are kept in <a href="results/">results/</a> and nothing from them is used.</p>
+
+<h2>Next</h2>
+<ol><li>Several seeds for conditions 1, 2, 3 and 4b (the observations above would need to repeat with the same sign).</li>
+<li>Read sampled outputs from conditions 2 and 4b to see what the extra numbers are.</li>
+<li>A smaller KL coefficient than 0.04, to see where the suppression stops.</li></ol>
+
+<h2>Files</h2>
+<p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
+Not re-run on a second machine.</p>
+""" + FOOT
+open("2026-12-24/index.html", "w").write(page24)

@@ -1,0 +1,7 @@
+# Environment of the runs (docker image verlai/verl:vllm024.dev2, queried 2026-12-24 on the machine that ran them)
+python==3.12.3
+torch==2.11.0+cu130
+transformers==5.5.3
+# datasets: whatever the image ships (GSM8K loaded through load_dataset, offline from a local Hugging Face cache)
+# GPU: NVIDIA GeForce RTX 5070 Ti (16 GB), driver 620.73.04
+# analysis / figures (a separate environment): python>=3.10, matplotlib (3.10.3 used)
