@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Closed-loop behaviour cloning with human-gated DAgger (2026-12-25)</title>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+
+<p><a href="../">&larr; all notes</a></p>
+<h1>Closed-loop behaviour cloning with human-gated DAgger on a Switch 2 game</h1>
+<p class="meta">2026-12-25 &middot; not pre-registered (one prediction written before the last run) &middot; one run per policy &middot; exploratory</p>
+
+<h2>Question</h2>
+<p>A small CNN trained by behaviour cloning (BC) on my own driving of one Mario Kart course: can it drive the console in closed loop,
+and how much human correction does it need? Corrections are collected with a human-gated DAgger loop (HG-DAgger).</p>
+
+<h2>Setup</h2>
+<ul>
+<li><b>Path.</b> Capture card &rarr; Raspberry Pi 5 &rarr; policy (CPU, median 14.4&ndash;16.4&nbsp;ms per inference) &rarr; Bluetooth to the console as a controller.
+The real controller goes through the same Pi, so a person and the policy can share one console connection.</li>
+<li><b>Policy.</b> 4 stacked frames (128&times;72 RGB) &rarr; small CNN &rarr; left-stick X plus six buttons. Trained on 3 recorded sessions of one course
+(980 s of race time after dropping menus and pauses).</li>
+<li><b>Gates.</b> Tap the left back paddle (GL): the policy drives / the human drives. Hold the right back paddle (GR): the human drives while it is held, and
+those frames are the expert labels; release: the policy drives again. If the policy output is older than 0.3&nbsp;s, control goes back to the human.</li>
+<li><b>Loop.</b> Train &pi;0 on the demonstrations; run it and correct it; train &pi;1 on the demonstrations plus the labelled corrections; repeat.
+&pi;3 weights the corrections 3&times;; &pi;4 weights the demonstrations 3&times; (corrections 1&times;). Same network; &pi;0&ndash;&pi;3 train 12 epochs, &pi;4 5 epochs over the 3&times;-repeated demonstrations. One training run each.</li>
+</ul>
+
+<h2>Results</h2>
+<p>Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
+<table><thead><tr><th>run</th><th>policy (s)</th><th>intervene (s)</th><th>share</th><th>interventions</th><th>session</th></tr></thead><tbody>
+<tr><td>pi0</td><td>104.2</td><td>61.5</td><td>37.1%</td><td>9 (6)</td><td><code>20261225_023602</code></td></tr>
+<tr><td>pi1</td><td>146.4</td><td>41.1</td><td>21.9%</td><td>18 (13)</td><td><code>20261225_024600</code></td></tr>
+<tr><td>pi2</td><td>140.7</td><td>47.5</td><td>25.2%</td><td>16 (12)</td><td><code>20261225_025617</code></td></tr>
+<tr><td>pi3</td><td>140.0</td><td>50.0</td><td>26.3%</td><td>32 (18)</td><td><code>20261225_030938</code></td></tr>
+<tr><td>pi4 run 1</td><td>223.4</td><td>0.5</td><td>0.2%</td><td>1 (0)</td><td><code>20261225_034123</code></td></tr>
+<tr><td>pi4 run 2</td><td>204.0</td><td>0.0</td><td>0.0%</td><td>0 (0)</td><td><code>20261225_034722</code></td></tr>
+<tr><td>pi4 on Rainbow Road</td><td>185.5</td><td>0.0</td><td>0.0%</td><td>0 (0)</td><td><code>20261225_035706</code></td></tr>
+</tbody></table>
+<img src="fig_interventions.png" alt="Stacked bars of policy and human driving time per run">
+<img src="fig_timeline.png" alt="Timeline of the driving mode (human, policy, intervene) for each run">
+<ul>
+<li>The first round of corrections (&pi;0 &rarr; &pi;1) reduced the intervention share from 37% to 22%. &pi;2 and &pi;3 did not reduce it further (25%, 26%),
+and 3&times; weight on the corrections did not help. With one run each, the differences among &pi;1, &pi;2 and &pi;3 are not distinguishable from run-to-run variation.</li>
+<li>&pi;4 (demonstrations weighted 3&times;) drove three laps twice with 0.5&nbsp;s and 0&nbsp;s of intervention (finish time of the second run 3:14.9, read from the result card).
+That is the target I set (a lap without a correction), reproduced once. <b>It does not show that the weighting caused it</b>: no control with the same data at weight 1 was run,
+and &pi;4 also has the corrections of one more round.</li>
+<li>The operator is not blinded and the way I grab the controller was not controlled between rounds (for the &pi;4 rounds I intended to grab at the first sign of drifting; whether I did so consistently is not recorded).</li>
+<li>&pi;0 was run with an automatic hand-back at the finish banner (colour detector). It fired twice during the race. Red cliffs reach a larger score than the FINISH text
+(0.21 vs 0.076 on the detector&rsquo;s own scale), so it was dropped and I tapped GL at the finish instead.</li>
+</ul>
+
+<h2>Zero-shot on another course</h2>
+<p>&pi;4 was then run, without any training on it, on Rainbow Road (a different course, 4 laps). I wrote the prediction before the run (in the task list, not in a committed pre-registration):
+&ldquo;will not finish without intervention; intervention share at least 50%&rdquo;.</p>
+<ul>
+<li>Result: the recording lasts 189&nbsp;s, the policy drove 185&nbsp;s, and I made <b>no</b> intervention. The last frame shows race time 3:10 on lap 1 of 4:
+it did not finish in the recorded time. While watching I saw repeated falls and respawns; one rescue by the Lakitu referee is visible on the sampled frames. The number of falls was <b>not counted</b>.</li>
+<li>The share of 0% is <b>not</b> evidence that the policy is competent there: I chose not to intervene, so the &ldquo;at least 50%&rdquo; half of the prediction cannot be evaluated.
+&ldquo;Does not finish&rdquo; held for the recorded time.</li>
+</ul>
+
+<h2>Implications (observations and hypotheses, not tested here)</h2>
+<h3>1. DAgger corrections are collected in bad states</h3>
+<p>A takeover happens once the kart is already off course, so the corrections are mostly recoveries from bad states, not driving on the good line. To get any corrections at all,
+I let the policy drift on stretches where it was driving fine, and the correction data then consisted of &ldquo;leave the line and recover&rdquo;. The data gets worse, not better.
+This is consistent with the plateau at &pi;1&ndash;&pi;3 and with the &pi;4 run (more weight on clean demonstrations), but it is one run each and I did not test it directly.
+Things to try: intervene earlier, label only the stretch from the takeover until the kart is back on the line, mix demonstrations in a fixed ratio.</p>
+
+<h3>2. A respawn puts the kart back in a state the policy knows</h3>
+<p>My observation while watching the Rainbow Road run (not measured): the policy went straight where it should have turned, fell, respawned, and went straight again at the same corner; where the road ahead looks like the road in the demonstrations, it steered
+sensibly. The argument: a fall is not an absorbing failure, because the game&rsquo;s respawn resets the kart to an on-track state which the demonstrations cover; from there the learned action chain continues.
+It is a property of the game, not a recovery skill of the policy.</p>
+<img src="fig_loop.png" alt="Schematic: states s1 to s3 inside the data, an out-of-distribution step and a fall, then a respawn into states s5 and s6 that are in the data and the learned actions continue to the finish">
+<p class="note">The picture is a schematic of the hypothesis. The training data are the desert course only; &ldquo;in data&rdquo; here means visually similar states (road ahead), not the same track.
+Falls and respawns were not counted, and the run did not reach the finish.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>One run per policy except &pi;4 (two runs on the training course). No seeds for training. No confidence intervals.</li>
+<li>One course for training and testing, one character; Rainbow Road run is a single unfinished attempt.</li>
+<li>The operator&rsquo;s behaviour changed between rounds; intervention seconds depend on when I decide to grab the controller.</li>
+<li>Finish times were read off the frames; only the second &pi;4 run was read from the result card. Whether &pi;2 and &pi;3 finished was not checked.</li>
+<li>Intervention counts include very short holds (below 1&nbsp;s) that may be accidental taps; corrections shorter than 1&nbsp;s were dropped from the training labels.</li>
+</ul>
+
+<h2>Future work</h2>
+<h3>Experiments</h3>
+<ol>
+<li><b>Control for the weighting.</b> The same data at demonstration weight 1, run a few times; also a second training seed for &pi;4.</li>
+<li><b>Count falls and respawns</b> per run from the recordings, and check the respawn hypothesis against the count (does the policy keep driving after each respawn, and how far does it get between falls).</li>
+<li><b>Better corrections.</b> Intervene earlier; label only the stretch from the takeover until the kart is back on the line; mix demonstrations in a fixed ratio.</li>
+<li><b>Prior knowledge (VLA).</b> The question: how little task-specific learning is needed, and can the agent recover from out-of-distribution states without a takeover?
+A policy that is lost as soon as it leaves the course has nothing to fall back on; a model with prior knowledge (&ldquo;I am off the track, go back to the road&rdquo;) might.
+Compare this BC/DAgger policy (&pi;4) with a vision-language(-action) policy used zero-shot or few-shot (or prompted with &ldquo;if you leave the course, reverse and return&rdquo;), on:
+<ul>
+<li><b>Out-of-distribution recovery rate</b>: start next to a wall, on grass, or facing backwards; does it return to the middle of the track without a human?</li>
+<li><b>Zero-shot generalisation</b>: how far does it get on another course (for example Rainbow Road)?</li>
+<li><b>Latency vs. control rate</b>: is a heavier model too slow to steer in time, or does better judgement outweigh the delay? (This CNN: median about 15&nbsp;ms on the Pi CPU.)</li>
+</ul>
+These metrics come before lap time. The protocol (start states, number of trials, success definition) and predictions are to be written down before running.</li>
+<li><b>Reliable end-of-race detection</b> for handing control back at the finish (the colour detector fails on red scenery).</li>
+</ol>
+<h3>Reinforcement learning from this setup: the reward needs a human</h3>
+<p>If a policy-gradient step were added on top of the cloned policy, a reward made only of &ldquo;finished or not&rdquo; and lap time looks too sparse and too coarse to give useful gradient:
+most of the information is in <em>where</em> things went wrong. I would want negative reward for leaving the course and for falling.
+But recognising those states in the game is currently done by a person watching (the console gives no such signal to the Pi, only the video).
+Labelling falls and off-course moments by hand is a bottleneck that does not scale with the number of runs. This is an argument, not a measurement.
+Options to look at later, each of which needs its own validation against human labels: a learned classifier on the video, or a vision-language model as the judge.</p>
+<p><b>Hypothesis (not tested).</b> Suppose falls and leaving the course were given negative reward. Then take the stretch from the state where the departure <em>starts</em> (still on a proper course state)
+to the moment the negative reward is confirmed (off course or fallen), sample many such stretches, and learn from them, so that the credit lands on the actions in that window instead of on the whole run.
+I expect this could improve performance, but I have not run it: no reward was implemented, no stretches were sampled, and no policy-gradient update was done in this note.
+Finding where a departure starts also needs the same human recognition as above.</p>
+
+<h2>Files</h2>
+<p><a href="analyze.py">analyze.py</a> (time per mode from <code>results/*/events.jsonl</code>), <a href="make_fig.py">make_fig.py</a>, <a href="analysis_output.txt">analysis_output.txt</a>,
+<a href="results/">results/</a> (mode events, frame timestamps, inference-time summary; no frames or controller logs), <a href="README.md">README</a>.
+The recording and training code lives in two private repositories and is not included here.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>

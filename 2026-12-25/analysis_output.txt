@@ -1,0 +1,7 @@
+pi0                    20261225_023602_drive  session  335.6s  policy  104.2  intervene  61.5  share 37.1%  interventions 9 (>=1s: 6)  auto-disengage events 3
+pi1                    20261225_024600_drive  session  361.1s  policy  146.4  intervene  41.1  share 21.9%  interventions 18 (>=1s: 13)  auto-disengage events 0
+pi2                    20261225_025617_drive  session  287.6s  policy  140.7  intervene  47.5  share 25.2%  interventions 16 (>=1s: 12)  auto-disengage events 0
+pi3                    20261225_030938_drive  session  265.5s  policy  140.0  intervene  50.0  share 26.3%  interventions 32 (>=1s: 18)  auto-disengage events 0
+pi4 run 1              20261225_034123_drive  session  320.7s  policy  223.4  intervene   0.5  share  0.2%  interventions 1 (>=1s: 0)  auto-disengage events 0
+pi4 run 2              20261225_034722_drive  session  297.6s  policy  204.0  intervene   0.0  share  0.0%  interventions 0 (>=1s: 0)  auto-disengage events 0
+pi4 on Rainbow Road    20261225_035706_drive  session  189.0s  policy  185.5  intervene   0.0  share  0.0%  interventions 0 (>=1s: 0)  auto-disengage events 0

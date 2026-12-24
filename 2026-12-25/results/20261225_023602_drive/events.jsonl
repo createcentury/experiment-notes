@@ -1,0 +1,34 @@
+{"type": "mode", "t_ns": 33796359782793, "mode": "policy", "reason": "GL"}
+{"type": "mode", "t_ns": 33815296686052, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33815488695883, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33816756855778, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33826165232506, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33826549322628, "mode": "human", "reason": "GL"}
+{"type": "mode", "t_ns": 33827293335374, "mode": "policy", "reason": "GL"}
+{"type": "auto_disengage", "t_ns": 33847119950760, "frame": 5542}
+{"type": "mode", "t_ns": 33847125555308, "mode": "human", "reason": "client request"}
+{"type": "mode", "t_ns": 33855926924171, "mode": "policy", "reason": "GL"}
+{"type": "auto_disengage", "t_ns": 33863887521286, "frame": 6045}
+{"type": "mode", "t_ns": 33863889358629, "mode": "human", "reason": "client request"}
+{"type": "mode", "t_ns": 33883904301172, "mode": "policy", "reason": "GL"}
+{"type": "mode", "t_ns": 33895537909830, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33903301297073, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33903641372113, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33915670021704, "mode": "human", "reason": "GL"}
+{"type": "mode", "t_ns": 33916202006689, "mode": "policy", "reason": "GL"}
+{"type": "mode", "t_ns": 33916202038245, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33916294018041, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33932726919837, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33934014993930, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33934786998181, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33935195013459, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33935315041678, "mode": "human", "reason": "GL"}
+{"type": "mode", "t_ns": 33937927192622, "mode": "policy", "reason": "GL"}
+{"type": "mode", "t_ns": 33942011401332, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33963272982163, "mode": "policy", "reason": "GR released"}
+{"type": "mode", "t_ns": 33975001158658, "mode": "intervene", "reason": "GR held"}
+{"type": "mode", "t_ns": 33984029636547, "mode": "policy", "reason": "GR released"}
+{"type": "auto_disengage", "t_ns": 33984193712751, "frame": 9654}
+{"type": "mode", "t_ns": 33984198899815, "mode": "human", "reason": "client request"}
+{"type": "mode", "t_ns": 33986825821511, "mode": "policy", "reason": "GL"}
+{"type": "mode", "t_ns": 33997368060329, "mode": "human", "reason": "client request"}
