@@ -405,16 +405,21 @@ open("2026-12-24/index.html", "w").write(page24)
 
 # 2026-12-25: closed-loop BC + HG-DAgger. Every number comes from 2026-12-25/results via 2026-12-25/analyze.py (summary.json).
 S25 = json.load(open("2026-12-25/results/summary.json"))
+FT25 = json.load(open("2026-12-25/results/finish_times.json"))
 rows25 = ""
 for sid, v in S25.items():
     d = v["dur"]
+    ft = FT25[sid]; fin = f"<b>finished</b>, {ft}" if ft else "<b>failed: did not finish</b>"
     rows25 += (f"<tr><td>{v['name']}</td><td>{d['policy']:.1f}</td><td>{d['intervene']:.1f}</td><td>{100 * v['iv_share']:.1f}%</td>"
-               f"<td>{v['n_iv']} ({v['n_iv_ge1']})</td><td><code>{sid[:15]}</code></td></tr>\n")
+               f"<td>{v['n_iv']} ({v['n_iv_ge1']})</td><td>{fin}</td><td><code>{sid[:15]}</code></td></tr>\n")
 ms = [json.load(open(f"2026-12-25/results/{s}/meta.json"))["infer_ms"]["median"] for s in S25]
 page25 = HEAD.format(title="Closed-loop behaviour cloning with human-gated DAgger (2026-12-25)", root="../") + f"""
 <p><a href="../">&larr; all notes</a></p>
 <h1>Closed-loop behaviour cloning with human-gated DAgger on a Switch 2 game</h1>
 <p class="meta">2026-12-25 &middot; not pre-registered (one prediction written before the last run) &middot; one run per policy &middot; exploratory</p>
+
+<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Summary.</b> On the course used for training (course 1), <b>all six closed-loop runs finished three laps</b> (&pi;0 to &pi;3 with human corrections; &pi;4 twice with almost none).
+On <b>Rainbow Road</b> (never trained on) the policy <b>failed: it did not make progress, stopped and stayed in place, and did not finish</b>.</p>
 
 <h2>Question</h2>
 <p>A small CNN trained by behaviour cloning (BC) on my own driving of one Mario Kart course: can it drive the console in closed loop,
@@ -433,8 +438,8 @@ those frames are the expert labels; release: the policy drives again. If the pol
 </ul>
 
 <h2>Results</h2>
-<p>Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
-<table><thead><tr><th>run</th><th>policy (s)</th><th>intervene (s)</th><th>share</th><th>interventions</th><th>session</th></tr></thead><tbody>
+<p>Race times are read by eye from the result card on the recorded frames (not extracted by code; file <a href="results/finish_times.json">finish_times.json</a>). They include the stretches driven by the human, and the policies differ in how much of the race they drove, so the time is not a measure of policy quality. Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
+<table><thead><tr><th>run</th><th>policy (s)</th><th>intervene (s)</th><th>share</th><th>interventions</th><th>3 laps?, race time</th><th>session</th></tr></thead><tbody>
 {rows25}</tbody></table>
 <img src="fig_interventions.png" alt="Stacked bars of policy and human driving time per run">
 <img src="fig_timeline.png" alt="Timeline of the driving mode (human, policy, intervene) for each run">
@@ -453,8 +458,8 @@ and &pi;4 also has the corrections of one more round.</li>
 <p>&pi;4 was then run, without any training on it, on Rainbow Road (a different course, 4 laps). I wrote the prediction before the run (in the task list, not in a committed pre-registration):
 &ldquo;will not finish without intervention; intervention share at least 50%&rdquo;.</p>
 <ul>
-<li>Result: the recording lasts {S25["20261225_035706_drive"]["total"]:.0f}&nbsp;s, the policy drove {S25["20261225_035706_drive"]["dur"]["policy"]:.0f}&nbsp;s, and I made <b>no</b> intervention. The last frame shows race time 3:10 on lap 1 of 4:
-it did not finish in the recorded time. While watching I saw repeated falls and respawns; one rescue by the Lakitu referee is visible on the sampled frames. The number of falls was <b>not counted</b>.</li>
+<li><b>The run failed.</b> By my observation the policy did not make progress, fell, and then stopped and stayed in place; it did not finish. The recording lasts {S25["20261225_035706_drive"]["total"]:.0f}&nbsp;s, the policy drove {S25["20261225_035706_drive"]["dur"]["policy"]:.0f}&nbsp;s, and I made <b>no</b> intervention. The last frame shows race time 3:10 on lap 1 of 4:
+it did not finish. While watching I saw repeated falls and respawns; one rescue by the Lakitu referee is visible on the sampled frames. The number of falls was <b>not counted</b>.</li>
 <li>The share of 0% is <b>not</b> evidence that the policy is competent there: I chose not to intervene, so the &ldquo;at least 50%&rdquo; half of the prediction cannot be evaluated.
 &ldquo;Does not finish&rdquo; held for the recorded time.</li>
 </ul>
@@ -479,7 +484,7 @@ Falls and respawns were not counted, and the run did not reach the finish.</p>
 <li>One run per policy except &pi;4 (two runs on the training course). No seeds for training. No confidence intervals.</li>
 <li>One course for training and testing, one character; Rainbow Road run is a single unfinished attempt.</li>
 <li>The operator&rsquo;s behaviour changed between rounds; intervention seconds depend on when I decide to grab the controller.</li>
-<li>Finish times were read off the frames; only the second &pi;4 run was read from the result card. Whether &pi;2 and &pi;3 finished was not checked.</li>
+<li>Race times were read by eye from the result cards on the recorded frames (the FINISH banner for &pi;0), not extracted by code; lap splits are not reported.</li>
 <li>Intervention counts include very short holds (below 1&nbsp;s) that may be accidental taps; corrections shorter than 1&nbsp;s were dropped from the training labels.</li>
 </ul>
 
