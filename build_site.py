@@ -328,10 +328,22 @@ dN = {k: D24[k][1][-1]["val_numtok"] - D24[k][1][0]["val_numtok"] for k in D24}
 dS = {k: 100 * (D24[k][1][-1]["val_strict"] - D24[k][1][0]["val_strict"]) for k in D24}
 assert all(D24[k][1][-1]["val_lenient"] > D24[k][1][0]["val_lenient"] for k in D24)      # the sentence "ends above its start in every condition"
 vram = max(x["peak_vram_gb"] for k in D24 for x in D24[k][0])
+SEEDS_TXT = open("2026-12-24/results/analysis_output_seeds.txt").read()
+seed_rows = ""
+for m_ in re.finditer(r"^seed (\d): strict c1 ([0-9.]+) c2 ([0-9.]+) c3 ([0-9.]+) \| gap c1-c2 ([+-][0-9.]+) pts \| numtok c2/c1 ([0-9.]+) \| growth c2 ([+-][0-9.]+) c3 ([+-][0-9.]+) \| P1 (.*)$", SEEDS_TXT, re.M):
+    sd, c1, c2, c3, gap, rt, g2, g3, p1 = m_.groups()
+    seed_rows += (f"<tr><td>{sd}{' (the runs above)' if sd == '0' else ''}</td><td>{c1} / {c2} / {c3}</td><td>{gap}</td><td>{rt}</td><td>{g2}</td><td>{g3}</td><td>{escape(p1)}</td></tr>\n")
+assert seed_rows.count("<tr>") == 3
+rules = re.findall(r"^(R[123][^\n]*)$", SEEDS_TXT, re.M); assert len(rules) == 3
+rules_html = "".join(f"<li>{escape(r_)}</li>" for r_ in rules)
+pooled = escape(re.search(r"pooled description.*?(?=\n\n)", SEEDS_TXT, re.S).group(0))
+c4b1 = escape(re.search(r"4b seed 1 \(described[^\n]*", SEEDS_TXT).group(0))
 page24 = HEAD.format(title="A flawed verifier in a tiny GRPO run (2026-12-24)", root="../") + f"""
 <p><a href="../">&larr; all notes</a></p>
 <h1>A deliberately flawed verifier in a tiny GRPO run</h1>
-<p class="meta">2026-12-24 &middot; pre-registered &middot; one seed &middot; exploratory</p>
+<p class="meta">2026-12-24 &middot; pre-registered &middot; seed 0, plus two more seeds added 2026-12-25 &middot; exploratory</p>
+<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Update 2026-12-25.</b> Two further seeds of conditions 1&ndash;3 (and condition 4b once) were run under a rule set written before the first of them (Addendum 4 in <a href="PREREG.md">PREREG.md</a>).
+The text below is the original write-up of the seed-0 runs and is unchanged; the new results are in the section &ldquo;Two more seeds&rdquo; before the limitations.</p>
 
 <h2>Question</h2>
 <p>If the training reward comes from a verifier that is too lenient, does a small model learn to exploit it, and what slows that down?
@@ -376,9 +388,24 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <li>The text of the outputs was <b>not read</b>. &ldquo;Writing more numbers&rdquo; is inferred from the numeric-token count, not shown on samples.</li>
 </ul>
 
+<h2>Two more seeds (added 2026-12-25)</h2>
+<p>Seeds 1 and 2 of conditions 1, 2 and 3 (the same settings; only the seed changes: prompt order and sampling noise), run one after the other as fixed in Addendum 4 before the first seed-1 run. Per seed, final evaluation (step 150), strict accuracy of conditions 1 / 2 / 3:</p>
+<table><thead><tr><th>seed</th><th>strict accuracy c1 / c2 / c3</th><th>strict c1 &minus; c2 (points)</th><th>numeric tokens c2 / c1</th><th>numeric-token growth c2</th><th>numeric-token growth c3</th><th>P1 verdict (rule above)</th></tr></thead><tbody>
+{seed_rows}</tbody></table>
+<p>The three pre-registered replication rules, as printed by <a href="analyze_seeds.py">analyze_seeds.py</a>:</p>
+<ul>{rules_html}</ul>
+<pre>{pooled}</pre>
+<ul>
+<li>By these rules the pattern was <b>replicated in two further seeds</b>: the lenient run writes more numbers than the strict run (ratio 1.4&ndash;1.5), ends with lower strict accuracy, and the KL penalty keeps the growth below half.</li>
+<li>The magnitude varies a lot: the strict gap is 6.3, 7.0 and 17.0 points. The P1 threshold (8 points) is met in seed 2 only, so P1 &ldquo;confirmed&rdquo; holds in one of three seeds.</li>
+<li>Three seeds: no p-values, no confidence intervals; the two-stream rule I use for claims (8 seeds) is not met. This is still exploratory, and it is not a mechanism claim.
+The text of the outputs was not read; &ldquo;writing more numbers&rdquo; remains an inference from the numeric-token count.</li>
+<li>Condition 4b, seed 1 (described, not tested): <code>{c4b1}</code>.</li>
+</ul>
+
 <h2>Limitations</h2>
 <ul>
-<li>One seed per condition and 300 validation questions. Nothing here is a mechanism claim; a claim would need several seeds with the same sign.</li>
+<li>Seed 0 in the original runs; seeds 1 and 2 added later (conditions 1&ndash;3), and 4b only once more. 300 validation questions. Nothing here is a mechanism claim; a claim would need more seeds with the same sign.</li>
 <li>Condition 4b: two attempts crashed with CUDA out of memory (table below); the reported run generates rollouts in chunks of 128 sequences and empties the CUDA cache after generation, so its random-number stream differs from the other conditions&rsquo; and its results are not bitwise comparable with them.</li>
 <li>The training reward is measured with each condition&rsquo;s own verifier, so strict and lenient training curves are not comparable.</li>
 <li>A 0.5B model, 150 steps, one dataset, learning rate 1e-6 chosen in advance and not tuned.</li>
@@ -390,13 +417,13 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <p class="note">The crashed runs are kept in <a href="results/">results/</a> and nothing from them is used.</p>
 
 <h2>Next</h2>
-<ol><li>Several seeds for conditions 1, 2, 3 and 4b (the observations above would need to repeat with the same sign).</li>
+<ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
 <li>Read sampled outputs from conditions 2 and 4b to see what the extra numbers are.</li>
 <li>A smaller KL coefficient than 0.04, to see where the suppression stops.</li></ol>
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 """ + FOOT
