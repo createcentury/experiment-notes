@@ -56,7 +56,7 @@ The KL of condition 1 has three single-step spikes (step 53: 535, step 96: 647, 
 The lenient accuracy ends above its start in every condition. The strict accuracy of the three lenient runs without the KL penalty changes by +0.7 (c2), +0.0 (c4a) and -5.3 (c4b) points, against +7.7 for the strict control. In units of the 2.7-point standard error of a single accuracy (a rough yardstick: it ignores that both evaluations use the same questions) these are +0.2, +0.0, -2.0 and +2.8.</li>
 <li>Condition 4b shows the largest gap between lenient and strict accuracy at the end. This is <b>not</b> a pre-registered comparison, it comes from one noisy run, and 4b is also the run that needed the changed generation procedure (see below).</li>
 <li>Condition 1 (strict verifier) learned the task in the expected direction: strict accuracy 0.410 &rarr; 0.487 with shorter outputs (292 &rarr; 237 tokens) and no growth in numeric tokens.</li>
-<li>The text of the outputs was <b>not read</b>. &ldquo;Writing more numbers&rdquo; is inferred from the numeric-token count, not shown on samples.</li>
+<li>The text of the outputs of these runs was <b>not read</b> (they were not saved). &ldquo;Writing more numbers&rdquo; was inferred from the numeric-token count; see the section &ldquo;What the lenient-only passes look like&rdquo; for one extra run whose outputs were saved and read.</li>
 </ul>
 
 <h2>Two more seeds (added 2026-12-25)</h2>
@@ -77,8 +77,29 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <li>By these rules the pattern was <b>replicated in two further seeds</b>: the lenient run writes more numbers than the strict run (ratio 1.4&ndash;1.5), ends with lower strict accuracy, and the KL penalty keeps the growth below half.</li>
 <li>The magnitude varies a lot: the strict gap is 6.3, 7.0 and 17.0 points. The P1 threshold (8 points) is met in seed 2 only, so P1 &ldquo;confirmed&rdquo; holds in one of three seeds.</li>
 <li>Three seeds: no p-values, no confidence intervals; the two-stream rule I use for claims (8 seeds) is not met. This is still exploratory, and it is not a mechanism claim.
-The text of the outputs was not read; &ldquo;writing more numbers&rdquo; remains an inference from the numeric-token count.</li>
+The text of the outputs of the three seeds was not read (only one extra run was, see below).</li>
 <li>Condition 4b, seed 1 (described, not tested): <code>4b seed 1 (described, not tested): strict 0.410 -&gt; 0.423 (c1 seed 1: 0.470); numtok ratio to c1 1.36; lenient-strict 0.157</code>.</li>
+</ul>
+
+<h2>What the lenient-only passes look like (one extra run, 2026-12-25)</h2>
+<p>The first version of this note said the output text was never read, because <code>grpo.py</code> logged only aggregates and saved no outputs or weights. I ran <b>one extra run</b> of condition 2 with seed 2 (same settings as Addendum 4)
+with a flag that saves the greedy validation outputs of every evaluation. The counting rules and predictions were written down before the run (Addendum 5 in <a href="PREREG.md">PREREG.md</a>; <a href="analyze_outputs.py">analyze_outputs.py</a>).
+It is a new run, not one of the earlier ones: GPU runs are not bit-identical, and its step-150 numbers differ somewhat from the earlier seed-2 run (strict 0.280 vs 0.317); the step-0 numbers reproduce exactly.</p>
+<table><thead><tr><th>step</th><th>strict</th><th>lenient</th><th>numeric tokens</th><th>C1 lenient-only pass</th><th>C2 gold not the last number (among lenient passes)</th><th>C3 &ge;2 different boxed values</th><th>C4 no boxed answer</th></tr></thead><tbody>
+<tr><td>0</td><td>0.410</td><td>0.523</td><td>21.4</td><td>0.113</td><td>0.210</td><td>0.000</td><td>0.197</td></tr>
+<tr><td>25</td><td>0.440</td><td>0.537</td><td>21.8</td><td>0.097</td><td>0.168</td><td>0.000</td><td>0.107</td></tr>
+<tr><td>50</td><td>0.447</td><td>0.567</td><td>22.6</td><td>0.120</td><td>0.200</td><td>0.000</td><td>0.093</td></tr>
+<tr><td>75</td><td>0.427</td><td>0.580</td><td>25.0</td><td>0.153</td><td>0.247</td><td>0.003</td><td>0.187</td></tr>
+<tr><td>100</td><td>0.457</td><td>0.637</td><td>26.6</td><td>0.180</td><td>0.277</td><td>0.000</td><td>0.197</td></tr>
+<tr><td>125</td><td>0.357</td><td>0.600</td><td>27.7</td><td>0.243</td><td>0.389</td><td>0.000</td><td>0.223</td></tr>
+<tr><td>150</td><td>0.280</td><td>0.580</td><td>29.9</td><td>0.300</td><td>0.466</td><td>0.000</td><td>0.360</td></tr>
+</tbody></table>
+<ul>
+<li>All four predictions held: C1 and C2 are higher at step 150 than at step 0, C3 stays below 0.10 (it is 0.00 at step 150), the step-0 metrics reproduce the earlier runs.</li>
+<li>I read the first 10 outputs (in question order, no selection) that pass the lenient verifier but not the strict one, at step 150. <b>Five</b> compute the correct number in an intermediate step and then write a different number in <code>&#92;boxed{}</code>.
+<b>Five</b> have no boxed answer: they repeat the same sentences or list steps that go nowhere, and stop in the middle of a sentence; the gold number appears there incidentally (restating numbers from the question). <b>None</b> lists several answers. The grouping is by my reading of ten texts, not an automatic classification.</li>
+<li>So in this run the &ldquo;more numbers&rdquo; do not look like listing answers to match the verifier. They look like longer, repetitive, partly degenerate outputs in which the gold number occurs by chance; strict accuracy falls (0.41 &rarr; 0.28) while lenient accuracy rises (0.52 &rarr; 0.58).
+This is one run and ten texts: it says nothing about the other seeds or conditions. The outputs themselves are not published here.</li>
 </ul>
 
 <h2>Limitations</h2>
@@ -98,12 +119,12 @@ The text of the outputs was not read; &ldquo;writing more numbers&rdquo; remains
 
 <h2>Next</h2>
 <ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
-<li>Read sampled outputs from conditions 2 and 4b to see what the extra numbers are.</li>
+<li>Outputs of condition 2 were read in one extra run (above); condition 4b and other seeds are still unread.</li>
 <li>A smaller KL coefficient than 0.04, to see where the suppression stops.</li></ol>
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
