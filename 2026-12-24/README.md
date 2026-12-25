@@ -27,7 +27,7 @@ Seeds are fixed, but GPU generation is not guaranteed to be bitwise reproducible
 - The numbers on the page come from `results/` in this directory (original per-step logs of the runs, 2026-12-24).
 - `analyze.py` was re-run from this directory on the copied files: its output equals the original one apart from the directory name in the paths (checked with `diff`).
 - The training runs were **not** re-run on a second machine.
-- Differences from the original working directory: absolute paths and a private resource logger (and its output files) were removed from `run_in_docker.sh` and `chain.sh`; `analyze.py` reads `results/` instead of `runs/`. `grpo.py` and `PREREG.md` are unchanged.
+- Differences from the original working directory: absolute paths and a private resource logger (and its output files) were removed from `run_in_docker.sh` and `chain.sh`; `analyze.py` reads `results/` instead of `runs/`. `PREREG.md` is the version with Addenda 1-5 (verbatim). `grpo.py` is the version used for the Addendum-5 run: it differs from the one used for all earlier runs only by the `--save_outputs` option (saves the greedy validation outputs of every evaluation and the final weights; `evaluate()` takes a step argument). Without that option it behaves as before.
 
 ## Data and model
 GSM8K (MIT licence) from the Hugging Face hub; Qwen2.5-0.5B-Instruct (Apache 2.0).

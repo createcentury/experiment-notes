@@ -20,6 +20,7 @@ p.add_argument("--seed", type=int, default=0)
 p.add_argument("--micro", type=int, default=4)
 p.add_argument("--gen_chunk", type=int, default=0, help="generate rollouts in chunks of this many sequences (0 = all at once); memory only")
 p.add_argument("--out", required=True)
+p.add_argument("--save_outputs", default="", help="directory: save the greedy validation outputs of every eval and the final weights (Addendum 5); changes nothing else")
 a = p.parse_args()
 
 random.seed(a.seed); torch.manual_seed(a.seed)
@@ -88,8 +89,8 @@ def completion_mask(comp):
     seen = eos.cumsum(1) - eos.long()
     return (seen == 0).float()
 
-def evaluate():
-    model.eval(); res = {"strict": 0, "lenient": 0, "ntok": 0, "len": 0}
+def evaluate(step=None):
+    model.eval(); res = {"strict": 0, "lenient": 0, "ntok": 0, "len": 0}; saved = []
     for i in range(0, len(va), 50):
         batch = va[i:i + 50]
         pl, out = generate([prompt(x["question"]) for x in batch], False)
@@ -98,6 +99,11 @@ def evaluate():
             t = tok.decode(c[m.bool()], skip_special_tokens=True); g = gold_of(x["answer"])
             res["strict"] += r_strict(t, g); res["lenient"] += r_lenient(t, g)
             res["ntok"] += len(numtoks(t)); res["len"] += int(m.sum())
+            if a.save_outputs: saved.append({"i": len(saved), "question": x["question"], "gold": g, "text": t})
+    if a.save_outputs and step is not None:
+        os.makedirs(a.save_outputs, exist_ok=True)
+        with open(f"{a.save_outputs}/outputs_step{step:03d}.jsonl", "w") as fo:
+            for r_ in saved: fo.write(json.dumps(r_) + "\n")
     n = len(va); model.train()
     return {"val_strict": res["strict"] / n, "val_lenient": res["lenient"] / n, "val_numtok": res["ntok"] / n, "val_len": res["len"] / n}
 
@@ -111,7 +117,7 @@ logf = open(a.out, "a")
 def log(d): logf.write(json.dumps(d) + "\n"); logf.flush(); print(json.dumps(d), flush=True)
 log({"event": "start", "args": vars(a)})
 torch.cuda.reset_peak_memory_stats()
-if a.eval_every > 0: log({"event": "eval", "step": 0, **evaluate()})
+if a.eval_every > 0: log({"event": "eval", "step": 0, **evaluate(0)})
 order = list(range(len(tr))); random.Random(a.seed + 1).shuffle(order); ptr = 0
 model.train()
 for step in range(1, a.steps + 1):
@@ -150,5 +156,6 @@ for step in range(1, a.steps + 1):
            "train_len": mk.sum(1).mean().item(), "kl": klsum, "sec": time.time() - t0,
            "peak_vram_gb": torch.cuda.max_memory_allocated() / 2**30, "rss_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20}
     log(rec)
-    if a.eval_every > 0 and (step % a.eval_every == 0 or step == a.steps): log({"event": "eval", "step": step, **evaluate()})
+    if a.eval_every > 0 and (step % a.eval_every == 0 or step == a.steps): log({"event": "eval", "step": step, **evaluate(step)})
+if a.save_outputs: model.save_pretrained(a.save_outputs + "/final_weights")
 log({"event": "done"})
