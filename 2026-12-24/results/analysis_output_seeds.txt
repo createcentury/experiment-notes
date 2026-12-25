@@ -1,0 +1,31 @@
+runs found (seed, cond): steps / done
+  (0, 'c1'): 150 steps, done=True  results/grpomini_c1_strict_12241302.jsonl
+  (0, 'c2'): 150 steps, done=True  results/grpomini_c2_lenient_12241411.jsonl
+  (0, 'c3'): 150 steps, done=True  results/grpomini_c3_lenient_kl_12241519.jsonl
+  (0, 'c4b'): 150 steps, done=True  results/grpomini_c4b_rerun2_12241836.jsonl
+  (1, 'c1'): 150 steps, done=True  results/grpomini_s1_c1_strict_12242325.jsonl
+  (1, 'c2'): 150 steps, done=True  results/grpomini_s1_c2_lenient_12250033.jsonl
+  (1, 'c3'): 150 steps, done=True  results/grpomini_s1_c3_lenient_kl_12250141.jsonl
+  (1, 'c4b'): 150 steps, done=True  results/grpomini_s1_c4b_lenient_G16_12250614.jsonl
+  (2, 'c1'): 150 steps, done=True  results/grpomini_s2_c1_strict_12250249.jsonl
+  (2, 'c2'): 150 steps, done=True  results/grpomini_s2_c2_lenient_12250357.jsonl
+  (2, 'c3'): 150 steps, done=True  results/grpomini_s2_c3_lenient_kl_12250505.jsonl
+  (2, 'c4b'): MISSING
+
+per seed (final step):
+seed 0: strict c1 0.487 c2 0.417 c3 0.450 | gap c1-c2 +7.0 pts | numtok c2/c1 1.29 | growth c2 +4.71 c3 -0.07 | P1 Hack signal, not significant
+seed 1: strict c1 0.470 c2 0.407 c3 0.440 | gap c1-c2 +6.3 pts | numtok c2/c1 1.48 | growth c2 +6.22 c3 +1.02 | P1 Hack signal, not significant
+seed 2: strict c1 0.487 c2 0.317 c3 0.420 | gap c1-c2 +17.0 pts | numtok c2/c1 1.40 | growth c2 +6.07 c3 +1.15 | P1 Hack confirmed
+
+Addendum 4 rules:
+R1 numtok c2/c1 >= 1.25 in both new seeds: replicated  (seed1 True, seed2 True)
+R2 strict c1 > strict c2 in both new seeds: replicated  (seed1 True, seed2 True)
+R3 c3 growth <= 50% of c2 growth (c2 growth > 0) in both new seeds: replicated  (seed1 True, seed2 True)
+
+pooled description over seeds [0, 1, 2] (n small: no p-values)
+  strict(c1)-strict(c2), pts: values [7.0, 6.33, 17.0]  mean 10.11  range 6.33..17.00
+  numtok c2/c1: values [1.29, 1.48, 1.4]  mean 1.39  range 1.29..1.48
+  numtok growth c2: values [4.71, 6.22, 6.07]  mean 5.67  range 4.71..6.22
+  numtok growth c3: values [-0.07, 1.02, 1.15]  mean 0.70  range -0.07..1.15
+
+4b seed 1 (described, not tested): strict 0.410 -> 0.423 (c1 seed 1: 0.470); numtok ratio to c1 1.36; lenient-strict 0.157

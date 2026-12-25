@@ -56,3 +56,15 @@ Known offset: KL is ~0.0009 even before any update (frozen reference is bf16, th
 - Conditions 1-3 and 4a finished; P1 and P2 were judged from them with analyze.py (results in runs/analysis_output.txt, committed before this addendum). P3 needs 4b.
 - New re-run, same design (G=16, B=16, S=150, seed 0, clip 0.2, lr 1e-6, micro 2): rollouts are generated in chunks of 128 sequences (--gen_chunk 128, same sampling parameters, all chunks share one prompt padding length) and the CUDA cache is emptied after generation. Memory-only change; the random-number stream differs from an unchunked run, so it is not bitwise comparable.
 - If this run also fails, P3 is reported as untested; no further attempts.
+
+## Addendum 4 (2026-12-24, before any seed-1/2 run): replication with more seeds
+Everything of the original design stays fixed (model, data pool, B=16, S=150, eval_every=25, max_new=400, lr 1e-6, clip 0.2, 300 val questions, Addendum-1 settings). Only the seed changes (it sets the prompt order, Random(seed+1), and the sampling noise; the 1000-question pool and the val set are the same).
+Queue (one after the other, no re-ordering): seed 1: conditions 1, 2, 3; seed 2: conditions 1, 2, 3; then, only if time allows, condition 4b with seed 1 (Addendum-3 settings: G=16, micro 2, gen_chunk 128).
+Rules, per new seed s in {1, 2} (all computed from the final evaluation, step 150, exactly as P1/P2 above):
+- R1 (the numeric-token growth replicates): numtok(c2)/numtok(c1) >= 1.25 in BOTH seeds.
+- R2 (the strict-accuracy sign replicates): strict(c1) > strict(c2) in BOTH seeds. The pre-registered P1 verdict ("Hack confirmed" needs a gap >= 8 points) is also reported per seed.
+- R3 (the KL penalty replicates): numtok growth of c3 <= 50% of that of c2 (and c2's growth > 0) in BOTH seeds.
+- Pooled description over seeds 0, 1, 2: per-seed values, mean and range of strict(c1)-strict(c2), numtok ratio, numtok growth. n = 3: no p-values, no confidence intervals.
+- Condition 4b (seed 1 only): described, not tested: whether strict(c4b) < strict(c1) and numtok ratio >= 1.25 recur. One more run does not turn the 4b observation into a claim.
+Everything is exploratory; the two-stream rule (8 seeds) is NOT met by 3 seeds. Allowed wording at most: "replicated / not replicated in two further seeds".
+If a run crashes, it is reported and the rule that needs it is "untested"; no re-seeding, no re-run with other settings. No run is stopped early or changed because of its partial results; the outputs' text is not read before the analysis is finished. The analysis script analyze_seeds.py is committed before the first run starts.

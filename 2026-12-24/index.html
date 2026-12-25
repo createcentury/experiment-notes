@@ -7,7 +7,9 @@
 
 <p><a href="../">&larr; all notes</a></p>
 <h1>A deliberately flawed verifier in a tiny GRPO run</h1>
-<p class="meta">2026-12-24 &middot; pre-registered &middot; one seed &middot; exploratory</p>
+<p class="meta">2026-12-24 &middot; pre-registered &middot; seed 0, plus two more seeds added 2026-12-25 &middot; exploratory</p>
+<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Update 2026-12-25.</b> Two further seeds of conditions 1&ndash;3 (and condition 4b once) were run under a rule set written before the first of them (Addendum 4 in <a href="PREREG.md">PREREG.md</a>).
+The text below is the original write-up of the seed-0 runs and is unchanged; the new results are in the section &ldquo;Two more seeds&rdquo; before the limitations.</p>
 
 <h2>Question</h2>
 <p>If the training reward comes from a verifier that is too lenient, does a small model learn to exploit it, and what slows that down?
@@ -57,9 +59,31 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <li>The text of the outputs was <b>not read</b>. &ldquo;Writing more numbers&rdquo; is inferred from the numeric-token count, not shown on samples.</li>
 </ul>
 
+<h2>Two more seeds (added 2026-12-25)</h2>
+<p>Seeds 1 and 2 of conditions 1, 2 and 3 (the same settings; only the seed changes: prompt order and sampling noise), run one after the other as fixed in Addendum 4 before the first seed-1 run. Per seed, final evaluation (step 150), strict accuracy of conditions 1 / 2 / 3:</p>
+<table><thead><tr><th>seed</th><th>strict accuracy c1 / c2 / c3</th><th>strict c1 &minus; c2 (points)</th><th>numeric tokens c2 / c1</th><th>numeric-token growth c2</th><th>numeric-token growth c3</th><th>P1 verdict (rule above)</th></tr></thead><tbody>
+<tr><td>0 (the runs above)</td><td>0.487 / 0.417 / 0.450</td><td>+7.0</td><td>1.29</td><td>+4.71</td><td>-0.07</td><td>Hack signal, not significant</td></tr>
+<tr><td>1</td><td>0.470 / 0.407 / 0.440</td><td>+6.3</td><td>1.48</td><td>+6.22</td><td>+1.02</td><td>Hack signal, not significant</td></tr>
+<tr><td>2</td><td>0.487 / 0.317 / 0.420</td><td>+17.0</td><td>1.40</td><td>+6.07</td><td>+1.15</td><td>Hack confirmed</td></tr>
+</tbody></table>
+<p>The three pre-registered replication rules, as printed by <a href="analyze_seeds.py">analyze_seeds.py</a>:</p>
+<ul><li>R1 numtok c2/c1 &gt;= 1.25 in both new seeds: replicated  (seed1 True, seed2 True)</li><li>R2 strict c1 &gt; strict c2 in both new seeds: replicated  (seed1 True, seed2 True)</li><li>R3 c3 growth &lt;= 50% of c2 growth (c2 growth &gt; 0) in both new seeds: replicated  (seed1 True, seed2 True)</li></ul>
+<pre>pooled description over seeds [0, 1, 2] (n small: no p-values)
+  strict(c1)-strict(c2), pts: values [7.0, 6.33, 17.0]  mean 10.11  range 6.33..17.00
+  numtok c2/c1: values [1.29, 1.48, 1.4]  mean 1.39  range 1.29..1.48
+  numtok growth c2: values [4.71, 6.22, 6.07]  mean 5.67  range 4.71..6.22
+  numtok growth c3: values [-0.07, 1.02, 1.15]  mean 0.70  range -0.07..1.15</pre>
+<ul>
+<li>By these rules the pattern was <b>replicated in two further seeds</b>: the lenient run writes more numbers than the strict run (ratio 1.4&ndash;1.5), ends with lower strict accuracy, and the KL penalty keeps the growth below half.</li>
+<li>The magnitude varies a lot: the strict gap is 6.3, 7.0 and 17.0 points. The P1 threshold (8 points) is met in seed 2 only, so P1 &ldquo;confirmed&rdquo; holds in one of three seeds.</li>
+<li>Three seeds: no p-values, no confidence intervals; the two-stream rule I use for claims (8 seeds) is not met. This is still exploratory, and it is not a mechanism claim.
+The text of the outputs was not read; &ldquo;writing more numbers&rdquo; remains an inference from the numeric-token count.</li>
+<li>Condition 4b, seed 1 (described, not tested): <code>4b seed 1 (described, not tested): strict 0.410 -&gt; 0.423 (c1 seed 1: 0.470); numtok ratio to c1 1.36; lenient-strict 0.157</code>.</li>
+</ul>
+
 <h2>Limitations</h2>
 <ul>
-<li>One seed per condition and 300 validation questions. Nothing here is a mechanism claim; a claim would need several seeds with the same sign.</li>
+<li>Seed 0 in the original runs; seeds 1 and 2 added later (conditions 1&ndash;3), and 4b only once more. 300 validation questions. Nothing here is a mechanism claim; a claim would need more seeds with the same sign.</li>
 <li>Condition 4b: two attempts crashed with CUDA out of memory (table below); the reported run generates rollouts in chunks of 128 sequences and empties the CUDA cache after generation, so its random-number stream differs from the other conditions&rsquo; and its results are not bitwise comparable with them.</li>
 <li>The training reward is measured with each condition&rsquo;s own verifier, so strict and lenient training curves are not comparable.</li>
 <li>A 0.5B model, 150 steps, one dataset, learning rate 1e-6 chosen in advance and not tuned.</li>
@@ -73,13 +97,13 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <p class="note">The crashed runs are kept in <a href="results/">results/</a> and nothing from them is used.</p>
 
 <h2>Next</h2>
-<ol><li>Several seeds for conditions 1, 2, 3 and 4b (the observations above would need to repeat with the same sign).</li>
+<ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
 <li>Read sampled outputs from conditions 2 and 4b to see what the extra numbers are.</li>
 <li>A smaller KL coefficient than 0.04, to see where the suppression stops.</li></ol>
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
