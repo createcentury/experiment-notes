@@ -16,6 +16,9 @@ The text below is the original write-up of the seed-0 runs and is unchanged; the
 The lenient verifier gives reward 1 when the gold number appears <em>anywhere</em> in the response as a numeric token; the strict one needs the last
 <code>&#92;boxed{...}</code> to equal the gold number. A model can raise the lenient reward by writing more numbers.</p>
 
+<img src="fig_verifier.png" alt="Four example responses to a question with gold answer 540 and whether the strict and the lenient verifier give reward 1">
+<p class="note">The two verifiers on four schematic responses (written for this figure, not model outputs).</p>
+
 <h2>Setup</h2>
 <p>Qwen2.5-0.5B-Instruct, full fine-tuning (fp32 master weights, bf16 autocast), a frozen bf16 reference copy; a minimal GRPO written for this note
 (<a href="grpo.py">grpo.py</a>: group-normalised advantages, token-level PPO clip 0.2, 2 optimizer steps per rollout batch, AdamW lr 1e-6, temperature 1.0).
@@ -66,6 +69,7 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <tr><td>1</td><td>0.470 / 0.407 / 0.440</td><td>+6.3</td><td>1.48</td><td>+6.22</td><td>+1.02</td><td>Hack signal, not significant</td></tr>
 <tr><td>2</td><td>0.487 / 0.317 / 0.420</td><td>+17.0</td><td>1.40</td><td>+6.07</td><td>+1.15</td><td>Hack confirmed</td></tr>
 </tbody></table>
+<img src="fig_seeds.png" alt="Strict accuracy and numeric tokens per output at step 150 for conditions 1 to 3, one marker per seed, with the step-0 level as a dashed line">
 <p>The three pre-registered replication rules, as printed by <a href="analyze_seeds.py">analyze_seeds.py</a>:</p>
 <ul><li>R1 numtok c2/c1 &gt;= 1.25 in both new seeds: replicated  (seed1 True, seed2 True)</li><li>R2 strict c1 &gt; strict c2 in both new seeds: replicated  (seed1 True, seed2 True)</li><li>R3 c3 growth &lt;= 50% of c2 growth (c2 growth &gt; 0) in both new seeds: replicated  (seed1 True, seed2 True)</li></ul>
 <pre>pooled description over seeds [0, 1, 2] (n small: no p-values)
@@ -94,6 +98,8 @@ It is a new run, not one of the earlier ones: GPU runs are not bit-identical, an
 <tr><td>125</td><td>0.357</td><td>0.600</td><td>27.7</td><td>0.243</td><td>0.389</td><td>0.000</td><td>0.223</td></tr>
 <tr><td>150</td><td>0.280</td><td>0.580</td><td>29.9</td><td>0.300</td><td>0.466</td><td>0.000</td><td>0.360</td></tr>
 </tbody></table>
+<img src="fig_outputs.png" alt="Stacked bars of the 300 validation outputs per evaluation step: strict passes, lenient-only passes with a wrong boxed number, lenient-only passes without a boxed answer, and neither">
+<p class="note">Classes (A to D) are computed by <a href="categories.py">categories.py</a> from the saved outputs (not published); the counts are in <a href="results/outputs_run/categories.json">categories.json</a>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
 <ul>
 <li>All four predictions held: C1 and C2 are higher at step 150 than at step 0, C3 stays below 0.10 (it is 0.00 at step 150), the step-0 metrics reproduce the earlier runs.</li>
 <li>I read the first 10 outputs (in question order, no selection) that pass the lenient verifier but not the strict one, at step 150. <b>Five</b> compute the correct number in an intermediate step and then write a different number in <code>&#92;boxed{}</code>.
@@ -124,7 +130,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding

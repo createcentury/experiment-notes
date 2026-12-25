@@ -46,3 +46,26 @@ for r, v in enumerate(S.values()):
 ax.set_yticks(range(len(S))); ax.set_yticklabels([v["name"] for v in S.values()], fontsize=9); ax.invert_yaxis(); ax.set_xlabel("seconds since the start of the recording")
 ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for c in col.values()], labels=list(col), ncol=3, frameon=False, fontsize=9, loc="lower right")
 ax.spines[["top", "right"]].set_visible(False); fig.savefig(H / "fig_timeline.png", dpi=140, bbox_inches="tight"); plt.close(fig)
+
+# 4) infographic: signal path and the DAgger loop (schematic)
+fig, ax = plt.subplots(figsize=(10, 5.2)); ax.set_xlim(0, 10); ax.set_ylim(0, 5.4); ax.axis("off")
+def B(x, y, w, h, t, c, fs=9.5): 
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.03", fc=c, ec="none", alpha=.92)); ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", color="white", fontsize=fs)
+def A(x0, y0, x1, y1, t="", c="#333", dy=.14):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=13, color=c, lw=1.5))
+    if t: ax.text((x0 + x1) / 2, (y0 + y1) / 2 + dy, t, ha="center", fontsize=8, color=c)
+ax.text(.1, 5.2, "A. Who drives the console", fontsize=10.5, weight="bold")
+B(.2, 3.5, 1.9, .8, "Switch 2\n(game)", "#555"); B(.2, 2.3, 1.9, .8, "capture card", "#555")
+B(3.4, 2.9, 2.6, 1.6, "Raspberry Pi 5\narbiter", BLUE)
+B(3.4, 1.7, 2.6, .8, "CNN policy\n(~15 ms, CPU)", GREEN)
+B(7.4, 3.7, 2.2, .8, "human pad", GREY); 
+A(2.15, 2.7, 3.35, 2.1, "video"); A(4.7, 2.5, 4.7, 2.95, "")
+ax.text(4.85, 2.62, "action", fontsize=8, color="#333", va="center"); A(7.35, 4.1, 6.05, 4.1, "pad"); A(3.35, 3.9, 2.15, 3.9, "Bluetooth\n(as a controller)", dy=.1)
+ax.text(7.0, 3.1, "GL tap: policy on / off\nGR held: the human drives\n(those frames = expert labels)\nstale policy output: back to the human", fontsize=8.5, va="top", color="#333")
+ax.text(.1, 1.15, "B. The loop", fontsize=10.5, weight="bold")
+xs = [.2, 2.7, 5.2, 7.7]
+for x, t, c in zip(xs, ["demonstrations\n(human driving)", "train CNN\n(behaviour cloning)", "run it closed loop\nhold GR to correct", "add the corrected\nframes"], [GREY, BLUE, GREEN, ORANGE]): B(x, .15, 2.1, .8, t, c, 8.5)
+for x in xs[:-1]: A(x + 2.15, .55, x + 2.5, .55)
+ax.annotate("", xy=(3.7, 1.0), xytext=(8.7, 1.0), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=1.4, connectionstyle="arc3,rad=0.25"))
+ax.text(6.2, 1.55, "repeat", fontsize=8.5, color=ORANGE, ha="center")
+fig.savefig(H / "fig_system.png", dpi=140, bbox_inches="tight"); plt.close(fig)

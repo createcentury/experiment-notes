@@ -355,6 +355,9 @@ The text below is the original write-up of the seed-0 runs and is unchanged; the
 The lenient verifier gives reward 1 when the gold number appears <em>anywhere</em> in the response as a numeric token; the strict one needs the last
 <code>&#92;boxed{{...}}</code> to equal the gold number. A model can raise the lenient reward by writing more numbers.</p>
 
+<img src="fig_verifier.png" alt="Four example responses to a question with gold answer 540 and whether the strict and the lenient verifier give reward 1">
+<p class="note">The two verifiers on four schematic responses (written for this figure, not model outputs).</p>
+
 <h2>Setup</h2>
 <p>Qwen2.5-0.5B-Instruct, full fine-tuning (fp32 master weights, bf16 autocast), a frozen bf16 reference copy; a minimal GRPO written for this note
 (<a href="grpo.py">grpo.py</a>: group-normalised advantages, token-level PPO clip 0.2, 2 optimizer steps per rollout batch, AdamW lr 1e-6, temperature 1.0).
@@ -397,6 +400,7 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <p>Seeds 1 and 2 of conditions 1, 2 and 3 (the same settings; only the seed changes: prompt order and sampling noise), run one after the other as fixed in Addendum 4 before the first seed-1 run. Per seed, final evaluation (step 150), strict accuracy of conditions 1 / 2 / 3:</p>
 <table><thead><tr><th>seed</th><th>strict accuracy c1 / c2 / c3</th><th>strict c1 &minus; c2 (points)</th><th>numeric tokens c2 / c1</th><th>numeric-token growth c2</th><th>numeric-token growth c3</th><th>P1 verdict (rule above)</th></tr></thead><tbody>
 {seed_rows}</tbody></table>
+<img src="fig_seeds.png" alt="Strict accuracy and numeric tokens per output at step 150 for conditions 1 to 3, one marker per seed, with the step-0 level as a dashed line">
 <p>The three pre-registered replication rules, as printed by <a href="analyze_seeds.py">analyze_seeds.py</a>:</p>
 <ul>{rules_html}</ul>
 <pre>{pooled}</pre>
@@ -414,6 +418,8 @@ with a flag that saves the greedy validation outputs of every evaluation. The co
 It is a new run, not one of the earlier ones: GPU runs are not bit-identical, and its step-150 numbers differ somewhat from the earlier seed-2 run (strict 0.280 vs 0.317); the step-0 numbers reproduce exactly.</p>
 <table><thead><tr><th>step</th><th>strict</th><th>lenient</th><th>numeric tokens</th><th>C1 lenient-only pass</th><th>C2 gold not the last number (among lenient passes)</th><th>C3 &ge;2 different boxed values</th><th>C4 no boxed answer</th></tr></thead><tbody>
 {out_rows}</tbody></table>
+<img src="fig_outputs.png" alt="Stacked bars of the 300 validation outputs per evaluation step: strict passes, lenient-only passes with a wrong boxed number, lenient-only passes without a boxed answer, and neither">
+<p class="note">Classes (A to D) are computed by <a href="categories.py">categories.py</a> from the saved outputs (not published); the counts are in <a href="results/outputs_run/categories.json">categories.json</a>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
 <ul>
 <li>All four predictions held: C1 and C2 are higher at step 150 than at step 0, C3 stays below 0.10 (it is 0.00 at step 150), the step-0 metrics reproduce the earlier runs.</li>
 <li>I read the first 10 outputs (in question order, no selection) that pass the lenient verifier but not the strict one, at step 150. <b>Five</b> compute the correct number in an intermediate step and then write a different number in <code>&#92;boxed{{}}</code>.
@@ -442,7 +448,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 """ + FOOT
@@ -482,6 +488,8 @@ those frames are the expert labels; release: the policy drives again. If the pol
 <li><b>Loop.</b> Train &pi;0 on the demonstrations; run it and correct it; train &pi;1 on the demonstrations plus the labelled corrections; repeat.
 &pi;3 weights the corrections 3&times;; &pi;4 weights the demonstrations 3&times; (corrections 1&times;). Same network; &pi;0&ndash;&pi;3 train 12 epochs, &pi;4 5 epochs over the 3&times;-repeated demonstrations. One training run each.</li>
 </ul>
+
+<img src="fig_system.png" alt="Schematic: capture card and controller go through a Raspberry Pi 5 whose arbiter chooses between the human pad and the CNN policy; below, the loop of demonstrations, training, closed-loop run with corrections, and adding the corrected frames">
 
 <h2>Results</h2>
 <p>Race times are read by eye from the result card on the recorded frames (not extracted by code; file <a href="results/finish_times.json">finish_times.json</a>). They include the stretches driven by the human, and the policies differ in how much of the race they drove, so the time is not a measure of policy quality. Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
