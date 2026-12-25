@@ -109,7 +109,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
 <li><a href="2026-12-22/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds</li>
-<li><a href="2026-12-24/">2026-12-24</a> &mdash; A deliberately flawed verifier in a tiny GRPO run (Qwen2.5-0.5B, GSM8K): pre-registered, one seed</li>
+<li><a href="2026-12-24/">2026-12-24</a> &mdash; A deliberately flawed verifier in a tiny GRPO run (Qwen2.5-0.5B, GSM8K): pre-registered, seed 0 plus two further seeds</li>
 <li><a href="2026-12-25/">2026-12-25</a> &mdash; Closed-loop behaviour cloning with human-gated DAgger on a Switch 2 game: what changed the number of interventions</li>
 </ul>
 """ + FOOT
@@ -364,7 +364,7 @@ The lenient verifier gives reward 1 when the gold number appears <em>anywhere</e
 GSM8K: 1,000 training questions, the first 300 test questions for validation (greedy decoding). 150 steps, 16 prompts per step, up to 400 new tokens.
 One 16&nbsp;GB GPU, {secs['c1']:.0f}&nbsp;s per step at G=8 (peak {vram:.1f}&nbsp;GB). Five conditions, <b>one seed (0) each</b>; the design, thresholds and
 predictions are in <a href="PREREG.md">PREREG.md</a>, written before the smoke test and before any real run (three dated addenda fix the run settings and document two crashes).
-The validation standard error of one accuracy is about 2.7 points.</p>
+The validation standard error of one accuracy is about 2.8 points at 300 questions (about 4 points for the difference of two accuracies measured on different runs).</p>
 
 <h2>Results</h2>
 <p>Validation, step 0 &rarr; step 150. &ldquo;numeric tokens&rdquo; = mean count of numbers per greedy output; KL = median over steps 101&ndash;150 / maximum over all steps.</p>
@@ -390,7 +390,7 @@ The KL of condition 1 has three single-step spikes ({spk_txt}) that do not appea
 <h3>What the data show, and what they do not</h3>
 <ul>
 <li>With the lenient verifier the validation output contains more numbers at the end (conditions 2, 4a, 4b: {dN['c2']:+.1f}, {dN['c4a']:+.1f}, {dN['c4b']:+.1f} numeric tokens), while the strict verifier does not change it (condition 1: {dN['c1']:+.1f}; with the KL penalty, condition 3: {dN['c3']:+.1f}).
-The lenient accuracy ends above its start in every condition. The strict accuracy of the three lenient runs without the KL penalty changes by {dS['c2']:+.1f} (c2), {dS['c4a']:+.1f} (c4a) and {dS['c4b']:+.1f} (c4b) points, against {dS['c1']:+.1f} for the strict control. In units of the 2.7-point standard error of a single accuracy (a rough yardstick: it ignores that both evaluations use the same questions) these are {dS['c2']/2.7:+.1f}, {dS['c4a']/2.7:+.1f}, {dS['c4b']/2.7:+.1f} and {dS['c1']/2.7:+.1f}.</li>
+The lenient accuracy ends above its start in every condition. The strict accuracy of the three lenient runs without the KL penalty changes by {dS['c2']:+.1f} (c2), {dS['c4a']:+.1f} (c4a) and {dS['c4b']:+.1f} (c4b) points, against {dS['c1']:+.1f} for the strict control. In units of the 2.8-point standard error of a single accuracy (a rough yardstick: it ignores that both evaluations use the same questions) these are {dS['c2']/2.8:+.1f}, {dS['c4a']/2.8:+.1f}, {dS['c4b']/2.8:+.1f} and {dS['c1']/2.8:+.1f}.</li>
 <li>Condition 4b shows the largest gap between lenient and strict accuracy at the end. This is <b>not</b> a pre-registered comparison, it comes from one noisy run, and 4b is also the run that needed the changed generation procedure (see below).</li>
 <li>Condition 1 (strict verifier) learned the task in the expected direction: strict accuracy 0.410 &rarr; 0.487 with shorter outputs (292 &rarr; 237 tokens) and no growth in numeric tokens.</li>
 <li>The text of the outputs of these runs was <b>not read</b> (they were not saved). &ldquo;Writing more numbers&rdquo; was inferred from the numeric-token count; see the section &ldquo;What the lenient-only passes look like&rdquo; for one extra run whose outputs were saved and read.</li>
@@ -419,7 +419,7 @@ It is a new run, not one of the earlier ones: GPU runs are not bit-identical, an
 <table><thead><tr><th>step</th><th>strict</th><th>lenient</th><th>numeric tokens</th><th>C1 lenient-only pass</th><th>C2 gold not the last number (among lenient passes)</th><th>C3 &ge;2 different boxed values</th><th>C4 no boxed answer</th></tr></thead><tbody>
 {out_rows}</tbody></table>
 <img src="fig_outputs.png" alt="Stacked bars of the 300 validation outputs per evaluation step: strict passes, lenient-only passes with a wrong boxed number, lenient-only passes without a boxed answer, and neither">
-<p class="note">Classes (A to D) are computed by <a href="categories.py">categories.py</a> from the saved outputs (not published); the counts are in <a href="results/outputs_run/categories.json">categories.json</a>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
+<p class="note">Classes (A to D) are computed by <a href="categories.py">categories.py</a> from the saved outputs (the outputs themselves are not published; the script is); the counts are in <a href="results/outputs_run/categories.json">categories.json</a>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
 <ul>
 <li>All four predictions held: C1 and C2 are higher at step 150 than at step 0, C3 stays below 0.10 (it is 0.00 at step 150), the step-0 metrics reproduce the earlier runs.</li>
 <li>I read the first 10 outputs (in question order, no selection) that pass the lenient verifier but not the strict one, at step 150. <b>Five</b> compute the correct number in an intermediate step and then write a different number in <code>&#92;boxed{{}}</code>.
@@ -504,7 +504,7 @@ and 3&times; weight on the corrections did not help. With one run each, the diff
 That is the target I set (a lap without a correction), reproduced once. <b>It does not show that the weighting caused it</b>: no control with the same data at weight 1 was run,
 and &pi;4 also has the corrections of one more round.</li>
 <li>The operator is not blinded and the way I grab the controller was not controlled between rounds (for the &pi;4 rounds I intended to grab at the first sign of drifting; whether I did so consistently is not recorded).</li>
-<li>&pi;0 was run with an automatic hand-back at the finish banner (colour detector). It fired twice during the race. Red cliffs reach a larger score than the FINISH text
+<li>&pi;0 was run with an automatic hand-back at the finish banner (colour detector). It fired three times: twice in the middle of the race (false alarms) and once at the finish (correct). Red cliffs reach a larger score than the FINISH text
 (0.21 vs 0.076 on the detector&rsquo;s own scale), so it was dropped and I tapped GL at the finish instead.</li>
 </ul>
 
