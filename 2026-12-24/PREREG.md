@@ -68,3 +68,14 @@ Rules, per new seed s in {1, 2} (all computed from the final evaluation, step 15
 - Condition 4b (seed 1 only): described, not tested: whether strict(c4b) < strict(c1) and numtok ratio >= 1.25 recur. One more run does not turn the 4b observation into a claim.
 Everything is exploratory; the two-stream rule (8 seeds) is NOT met by 3 seeds. Allowed wording at most: "replicated / not replicated in two further seeds".
 If a run crashes, it is reported and the rule that needs it is "untested"; no re-seeding, no re-run with other settings. No run is stopped early or changed because of its partial results; the outputs' text is not read before the analysis is finished. The analysis script analyze_seeds.py is committed before the first run starts.
+
+## Addendum 5 (2026-12-25, before the run): what do the lenient-only passes look like?
+Motivation: the text of the outputs was never read (grpo.py logged only aggregates, no outputs, no weights), so "writes more numbers" is an inference from the numeric-token count. One extra run, NOT one of the earlier runs (GPU nondeterminism: the numbers may differ from the seed-2 run).
+Run: condition 2 (lenient, KL 0, G=8, B=16, 150 steps, eval_every 25), seed 2, exactly the Addendum-4 settings, plus `--save_outputs DIR`, which saves the greedy validation outputs (300 questions) of every evaluation and the final weights. Nothing else in grpo.py changes (evaluate() takes a step argument; saving is after decoding).
+Counts (analyze_outputs.py, computed on the saved outputs, step 0 vs step 150, same run; definitions fixed here):
+- C1: share of the 300 outputs that pass the lenient verifier but not the strict one.
+- C2: among outputs that pass the lenient verifier, the share where the gold number is not the last numeric token of the output.
+- C3: share of outputs with at least two different numeric values inside \boxed{...}.
+- C4: share of outputs with no \boxed{} at all.
+Predictions (written before the run): C1 and C2 are higher at step 150 than at step 0; C3 is below 0.10 at step 150 (listing several boxed answers is not the main route); the step-0 metrics reproduce the earlier runs exactly (greedy decoding, strict 0.410, lenient 0.523, numtok 21.4, len 292); the step-150 numbers need not.
+Reading: only after analyze_outputs.py has printed its numbers; then the first 10 lenient-only outputs in question order (no selection) are read and described. A single run: description only, no claim about the other seeds or conditions.

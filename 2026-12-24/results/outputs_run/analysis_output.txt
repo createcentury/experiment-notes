@@ -1,0 +1,7 @@
+outputs_step000.jsonl: n=300 strict 0.410 lenient 0.523 numtok 21.4 | C1 lenient-only 0.113 | C2 gold-not-last among lenient passes 0.210 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.197
+outputs_step025.jsonl: n=300 strict 0.440 lenient 0.537 numtok 21.8 | C1 lenient-only 0.097 | C2 gold-not-last among lenient passes 0.168 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.107
+outputs_step050.jsonl: n=300 strict 0.447 lenient 0.567 numtok 22.6 | C1 lenient-only 0.120 | C2 gold-not-last among lenient passes 0.200 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.093
+outputs_step075.jsonl: n=300 strict 0.427 lenient 0.580 numtok 25.0 | C1 lenient-only 0.153 | C2 gold-not-last among lenient passes 0.247 | C3 >=2 distinct boxed values 0.003 | C4 no boxed 0.187
+outputs_step100.jsonl: n=300 strict 0.457 lenient 0.637 numtok 26.6 | C1 lenient-only 0.180 | C2 gold-not-last among lenient passes 0.277 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.197
+outputs_step125.jsonl: n=300 strict 0.357 lenient 0.600 numtok 27.7 | C1 lenient-only 0.243 | C2 gold-not-last among lenient passes 0.389 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.223
+outputs_step150.jsonl: n=300 strict 0.280 lenient 0.580 numtok 29.9 | C1 lenient-only 0.300 | C2 gold-not-last among lenient passes 0.466 | C3 >=2 distinct boxed values 0.000 | C4 no boxed 0.360
