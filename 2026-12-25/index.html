@@ -28,6 +28,8 @@ those frames are the expert labels; release: the policy drives again. If the pol
 &pi;3 weights the corrections 3&times;; &pi;4 weights the demonstrations 3&times; (corrections 1&times;). Same network; &pi;0&ndash;&pi;3 train 12 epochs, &pi;4 5 epochs over the 3&times;-repeated demonstrations. One training run each.</li>
 </ul>
 
+<img src="fig_system.png" alt="Schematic: capture card and controller go through a Raspberry Pi 5 whose arbiter chooses between the human pad and the CNN policy; below, the loop of demonstrations, training, closed-loop run with corrections, and adding the corrected frames">
+
 <h2>Results</h2>
 <p>Race times are read by eye from the result card on the recorded frames (not extracted by code; file <a href="results/finish_times.json">finish_times.json</a>). They include the stretches driven by the human, and the policies differ in how much of the race they drove, so the time is not a measure of policy quality. Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
 <table><thead><tr><th>run</th><th>policy (s)</th><th>intervene (s)</th><th>share</th><th>interventions</th><th>3 laps?, race time</th><th>session</th></tr></thead><tbody>
