@@ -1,0 +1,50 @@
+
+== Bench2Drive: 48 paired (route, seed) units; retried runs A/B: 0/1
+DS: mean A 69.72  mean B 68.12  diff -1.60 points (-2.3% of A)  95% CI [-8.85, +5.75]
+RC: mean A 89.61  mean B 91.15  diff +1.54 points (+1.7% of A)  95% CI [-5.22, +7.82]
+SR (status Completed): A 70.8%  B 75.0%   (paper's claimed improvement for FLUTE+HARP: +8.5%, definition not matched)
+units B>A 8, B<A 16, ties 24
+per-route mean DS over seeds (A, B):
+  accident-two-ways-002                                     30.7   14.3
+  crossing-bicycle-flow-004                                 48.9  100.0
+  enter-actor-flow-004                                      86.7   60.0
+  hazard-at-side-lane-002                                  100.0   86.7
+  highway-exit-002                                          59.9   54.5
+  interurban-actor-flow-004                                 97.2   96.9
+  merger-into-slow-traffic-v2-005                           45.7   45.5
+  non-signalized-junction-left-turn-001                     86.7   86.7
+  non-signalized-junction-left-turn-enter-flow-002          52.0   40.0
+  non-signalized-junction-right-turn-003                    76.0  100.0
+  pedestrian-crossing-004                                   70.0   66.7
+  signalized-junction-left-turn-001                         60.0   60.0
+  signalized-junction-left-turn-enter-flow-001              60.0   60.0
+  signalized-junction-right-turn-004                        61.7   60.0
+  t_-junction-002                                           80.0   80.0
+  vehicle-turning-route-pedestrian-003                     100.0   78.7
+
+== Fail2Drive: 48 paired (route, seed) units; retried runs A/B: 0/3
+DS: mean A 54.06  mean B 61.14  diff +7.09 points (+13.1% of A)  95% CI [+1.67, +12.81]
+RC: mean A 96.84  mean B 96.86  diff +0.02 points (+0.0% of A)  95% CI [-5.20, +4.22]
+SR (status Completed): A 93.8%  B 95.8%   (paper's claimed improvement for FLUTE+HARP: +17.5%, definition not matched)
+units B>A 14, B<A 5, ties 29
+per-route mean DS over seeds (A, B):
+  generalization-animals-1076                              100.0  100.0
+  generalization-bad-parking-1004                           47.2   52.0
+  generalization-construction-pedestrian-1011               35.4   50.0
+  generalization-construction-permutations-1019             23.4   22.2
+  generalization-custom-obstacles-1020                      15.1   21.1
+  generalization-custom-obstacles-1024                       9.2   56.3
+  generalization-fully-blocked-1032                         60.0   52.0
+  generalization-hard-brake-1036                            26.6   44.0
+  generalization-image-on-object-1041                      100.0  100.0
+  generalization-obscured-stop-1046                         86.7   86.7
+  generalization-pedestrian-crowd-1069                      79.7   66.7
+  generalization-pedestrian-other-blocker-1072              50.0   50.0
+  generalization-pedestrians-on-road-1085                   18.3   30.0
+  generalization-right-construction-1094                    99.0   99.3
+  generalization-right-of-way-1056                          49.3   83.1
+  generalization-wall-1097                                  65.0   65.0
+
+H1 feasibility: 192/192 route runs with a score record = 100.0%  -> HOLDS
+H2 (Bench2Drive):  DOES NOT HOLD diff -1.60 CI [-8.85, +5.75]
+H3 (Fail2Drive):  HOLDS diff +7.09 CI [+1.67, +12.81]

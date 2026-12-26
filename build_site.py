@@ -112,6 +112,7 @@ Most careful: <a href="2026-12-22/">2026-12-22</a> (a 10-seed pre-registered abl
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
 <li><a href="2026-12-22/">2026-12-22</a> &mdash; What do GAE and the PPO clip buy on CartPole? Pre-registered ablation, 10 seeds</li>
+<li><a href="2026-12-26/">2026-12-26</a> &mdash; Replicating the frozen-policy part of HARP/FLUTE (best-of-N critic for driving) on Bench2Drive and Fail2Drive subsets, pre-registered</li>
 <li><a href="2026-12-24/">2026-12-24</a> &mdash; A deliberately flawed verifier in a tiny GRPO run (Qwen2.5-0.5B, GSM8K): pre-registered, seed 0 plus two further seeds</li>
 <li><a href="2026-12-25/">2026-12-25</a> &mdash; Closed-loop behaviour cloning with human-gated DAgger on a Switch 2 game: what changed the number of interventions</li>
 </ul>
@@ -579,3 +580,96 @@ Finding where a departure starts also needs the same human recognition as above.
 The recording and training code lives in two private repositories and is not included here.</p>
 """ + FOOT
 open("2026-12-25/index.html", "w").write(page25)
+
+
+# 2026-12-26: HARP/FLUTE frozen-policy replication. Everything below is generated from 2026-12-26/results.
+J = open("2026-12-26/results/judge_phase2_output.txt").read()
+def sec(name): return [p for p in re.split(r"\n== ", J) if p.startswith(name)][0]
+def grab(sect, label):
+    m = re.search(label + r": mean A ([\d.]+)  mean B ([\d.]+)  diff ([+-][\d.]+) points \(([+-][\d.]+)% of A\)  95% CI \[([+-][\d.]+), ([+-][\d.]+)\]", sect)
+    return m.groups()
+def sr(sect):
+    m = re.search(r"SR \(status Completed\): A ([\d.]+)%  B ([\d.]+)%", sect); return m.groups()
+def units(sect):
+    m = re.search(r"units B>A (\d+), B<A (\d+), ties (\d+)", sect); return m.groups()
+def retried(sect):
+    m = re.search(r"(\d+) paired .*retried runs A/B: (\d+)/(\d+)", sect); return m.groups()
+SB, SF = sec("Bench2Drive"), sec("Fail2Drive")
+dsB, dsF, rcB, rcF = grab(SB, "DS"), grab(SF, "DS"), grab(SB, "RC"), grab(SF, "RC")
+srB, srF, unB, unF, reB, reF = sr(SB), sr(SF), units(SB), units(SF), retried(SB), retried(SF)
+h1 = re.search(r"H1 feasibility: (\d+)/(\d+)", J).groups()
+def row(bn, ds, rc, srr, un):
+    return (f"<tr><td>{bn}</td><td>{ds[0]}</td><td>{ds[1]}</td><td>{ds[2]} [{ds[4]}, {ds[5]}]</td>"
+            f"<td>{rc[2]} [{rc[4]}, {rc[5]}]</td><td>{srr[0]}% / {srr[1]}%</td><td>{un[0]} / {un[1]} / {un[2]}</td></tr>\n")
+rows7 = row("Bench2Drive", dsB, rcB, srB, unB) + row("Fail2Drive", dsF, rcF, srF, unF)
+P1 = open("2026-12-26/results/phase1_base/aggregate_output.txt").read()
+def seedrows(bench, label):
+    out = ""
+    for m in re.finditer(bench + r" seed (\d) DS ([\d.]+) RC ([\d.]+) SR ([\d.]+)", P1):
+        out += f"<tr><td>{label} seed {m.group(1)}</td><td>{m.group(2)}</td><td>{m.group(3)}</td><td>{m.group(4)}%</td></tr>\n"
+    return out
+rows8 = seedrows("b2d", "Bench2Drive") + seedrows("f2d", "Fail2Drive")
+page = HEAD.format(title="Replicating HARP/FLUTE, frozen-policy part (2026-12-26)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>Replicating the frozen-policy part of HARP/FLUTE</h1>
+<p class="meta">2026-12-26 &middot; pre-registered &middot; 3 seeds &times; 16 routes per benchmark &middot; HARP training not run</p>
+
+<h2>Question</h2>
+<p>HARP/FLUTE (arXiv:2612.13865, code <a href="https://github.com/harp-flute/harp-flute">harp-flute/harp-flute</a>, MIT) improves a language-conditioned driving policy in two ways:
+HARP learns from hindsight feedback, and FLUTE picks the best of N candidate actions with a VLM critic. The abstract reports +8.5% on a subset of Bench2Drive and +17.5% on a
+subset of Fail2Drive for the two combined. Does the FLUTE part alone, run on the released checkpoints with a frozen policy, improve the driving score on the paper&rsquo;s 16-route subsets?</p>
+
+<h2>Setup</h2>
+<p>Released SteerVLA checkpoint (<code>cltan/steervla</code>) as the base policy (arm A) and the same policy with FLUTE (arm B): N=4 candidates, a zero-shot Qwen3.8-27B critic served by the
+repository&rsquo;s scripts with its Bench2Drive and Fail2Drive settings. Same routes, same simulator seeds (0, 1, 2) in both arms: 2 &times; 32 &times; 3 = 192 route runs, one RTX PRO 6000.
+Scores come from the leaderboard&rsquo;s own statistics manager. The hypotheses, the paired analysis and the decision rule were written and committed before any run
+(<a href="PREREG.md">PREREG.md</a>); the judge was run once (<a href="results/judge_phase2_output.txt">output</a>).
+Decision rule: the mean paired difference in driving score (DS) over (route, seed) units is positive and its 95% bootstrap interval (10,000 resamples) excludes 0.</p>
+
+<h2>Findings</h2>
+<ol>
+<li><b>Feasibility holds.</b> {h1[0]} of {h1[1]} route runs produced a score record (timeouts of the 5400&nbsp;s wall-clock limit were rerun once: {reB[1]} runs in arm A, {reB[2]} + {reF[2]} in arm B on Bench2Drive and Fail2Drive).</li>
+<li><b>On Fail2Drive, FLUTE raises DS by {dsF[2]} points ({dsF[3]}% of the base score)</b>, 95% interval [{dsF[4]}, {dsF[5]}], which excludes 0. The prediction holds in direction.</li>
+<li><b>On Bench2Drive, no effect is detectable:</b> {dsB[2]} points, interval [{dsB[4]}, {dsB[5]}]. The prediction does not hold.</li>
+<li>Route completion does not change on either benchmark; the gain on Fail2Drive is in infraction-adjusted score. The paper&rsquo;s +8.5% and +17.5% are for FLUTE and HARP together and their definition was not matched, so agreement in size is not claimed.</li>
+</ol>
+
+<h3>Paired comparison (arm B minus arm A)</h3>
+<table><thead><tr><th>benchmark</th><th>DS, base A</th><th>DS, + FLUTE B</th><th>DS difference [95% interval]</th><th>RC difference [95% interval]</th><th>SR A / B</th><th>units B&gt;A / B&lt;A / tie</th></tr></thead>
+<tbody>
+{rows7}</tbody></table>
+<p class="note">48 (route, seed) units per benchmark. SR = routes with status Completed. Bootstrap over units with a fixed generator seed; the intervals are probably too narrow because the same 16 routes repeat across seeds.</p>
+<img src="fig_routes.png" alt="Per-route mean driving score for base SteerVLA and with FLUTE, Bench2Drive and Fail2Drive">
+<p class="note">Routes sorted by the change in DS. On Fail2Drive the gain is concentrated in a few routes (custom-obstacles-1024, right-of-way-1056, hard-brake-1036); on Bench2Drive some routes improve and others get worse.</p>
+
+<h3>Base policy per seed (arm A)</h3>
+<table><thead><tr><th>run</th><th>DS</th><th>RC</th><th>SR</th></tr></thead>
+<tbody>
+{rows8}</tbody></table>
+
+<h2>Engineering notes</h2>
+<ul>
+<li>The locked PyTorch 2.7.1+cu126 has no kernels for Blackwell (sm_120): every route crashed with &ldquo;no kernel image&rdquo;. torch/torchvision 2.7.1+cu128 fixed it (a deviation from the lockfile).</li>
+<li>The Qwen3.8-27B critic takes 53&ndash;70&nbsp;GB. With two simulator slots next to it the 96&nbsp;GB GPU ran out of memory, so FLUTE runs use one slot. For Fail2Drive the critic needed <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> to avoid a second out-of-memory failure.</li>
+<li>Two of my own mistakes invalidated the first Fail2Drive FLUTE run, which was therefore discarded and rerun from scratch: the critic server was not switched from the Bench2Drive to the Fail2Drive configuration (the kill used the wrong PID), and the network was unplugged while an InternVL2 processor file was not yet cached, so every route crashed. The final runs use a fully cached model and Hugging Face offline mode.</li>
+<li>FLUTE is slower than the base policy (several critic calls per decision, one simulator slot instead of three); the 5400&nbsp;s route limit was hit in 4 of 96 FLUTE runs and in none of the base runs.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>Three seeds on 16 routes per benchmark; many outcomes are identical between the arms. The bootstrap treats units as independent.</li>
+<li>HARP (hindsight training with a Gemini reviewer) was not run, so this is not a replication of the combined result. The paper&rsquo;s percentages were not matched to our metric definitions.</li>
+<li>One released checkpoint; the base policy&rsquo;s score was not compared with the paper&rsquo;s.</li>
+<li>Invalid runs (out of memory, wrong critic, network loss) were discarded and rerun in full; a two-route timing probe of seed 0 was kept as seed-0 data. All incidents are listed in <a href="RESULTS.md">RESULTS.md</a>.</li>
+</ul>
+
+<h2>Next</h2>
+<ol><li>Run HARP training (needs an external reviewer API and its cost) and the combined evaluation.</li>
+<li>More seeds, or more routes beyond the paper&rsquo;s subsets, to tighten the intervals.</li>
+<li>Look at why FLUTE helps on specific Fail2Drive routes and hurts on a few Bench2Drive ones.</li></ol>
+
+<h2>Files</h2>
+<p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_phase2.py">judge_phase2.py</a>, <a href="aggregate_phase1.py">aggregate_phase1.py</a>,
+<a href="make_fig.py">make_fig.py</a>, <a href="scripts/">run scripts</a>, <a href="results/">per-run summaries</a>.</p>
+""" + FOOT
+open("2026-12-26/index.html", "w").write(page)
