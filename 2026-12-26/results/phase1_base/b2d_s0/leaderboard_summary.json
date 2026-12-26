@@ -1,0 +1,615 @@
+{
+  "generated_at": "2026-12-23T02:52:28",
+  "seed": 0,
+  "routes_spec": "@data/harp_flute_bench2drive.txt",
+  "agent_config": "impls/configs/simlingo_steervla_eval_config.py",
+  "steervla_checkpoint": null,
+  "n_completed": 16,
+  "n_pending": 0,
+  "pending": [],
+  "aggregate": {
+    "n": 16,
+    "driving_score": 69.95844287499999,
+    "route_completion": 87.18999999999998,
+    "infraction_penalty": 0.8032151875,
+    "success_rate": 68.75,
+    "total_km": 1.508891,
+    "infraction_totals": {
+      "collisions_vehicle": 7,
+      "min_speed_infractions": 264,
+      "route_dev": 4,
+      "stop_infraction": 2,
+      "outside_route_lanes": 2
+    },
+    "infractions_per_km": {
+      "collisions_vehicle": 4.639168766995097,
+      "min_speed_infractions": 174.9629363552437,
+      "route_dev": 2.650953581140056,
+      "stop_infraction": 1.325476790570028,
+      "outside_route_lanes": 1.325476790570028
+    }
+  },
+  "routes": [
+    {
+      "route": "accident-two-ways-002",
+      "status": "Failed - TickRuntime",
+      "driving_score": 31.439523,
+      "route_completion": 53.35,
+      "infraction_penalty": 0.589307,
+      "num_infractions": 11,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.audi.tt and id=236 at (x=114.393, y=-492.938, z=153.9)"
+        ],
+        "outside_route_lanes": [
+          "Agent went outside its route lanes for about 1.0 meters (1.78% of the completed route)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 123.11% of the surrounding traffic's one",
+          "Average speed is 157.59% of the surrounding traffic's one",
+          "Average speed is 233.36% of the surrounding traffic's one",
+          "Average speed is 239.92% of the surrounding traffic's one",
+          "Average speed is 201.45% of the surrounding traffic's one",
+          "Average speed is 185.61% of the surrounding traffic's one",
+          "Average speed is 125.61% of the surrounding traffic's one",
+          "Average speed is 62.69% of the surrounding traffic's one",
+          "Average speed is 39.37% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 105.188,
+      "duration_game_s": 200.05,
+      "wall_s": 1855.4,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "crossing-bicycle-flow-004",
+      "status": "Failed - Agent deviated from the route",
+      "driving_score": 48.93,
+      "route_completion": 48.93,
+      "infraction_penalty": 1.0,
+      "num_infractions": 8,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 239.88% of the surrounding traffic's one",
+          "Average speed is 246.42% of the surrounding traffic's one",
+          "Average speed is 174.05% of the surrounding traffic's one",
+          "Average speed is 48.57% of the surrounding traffic's one",
+          "Average speed is 45.23% of the surrounding traffic's one",
+          "Average speed is 334.24% of the surrounding traffic's one",
+          "Average speed is 335.32% of the surrounding traffic's one"
+        ],
+        "route_dev": [
+          "Agent deviated from the route at (x=218.637, y=3912.404, z=365.773)"
+        ]
+      },
+      "route_length_m": 85.71,
+      "duration_game_s": 11.85,
+      "wall_s": 312.6,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "enter-actor-flow-004",
+      "status": "Completed",
+      "driving_score": 100.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 1.0,
+      "num_infractions": 21,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 163.96% of the surrounding traffic's one",
+          "Average speed is 296.29% of the surrounding traffic's one",
+          "Average speed is 113.03% of the surrounding traffic's one",
+          "Average speed is 172.0% of the surrounding traffic's one",
+          "Average speed is 26.63% of the surrounding traffic's one",
+          "Average speed is 450.55% of the surrounding traffic's one",
+          "Average speed is 855.98% of the surrounding traffic's one",
+          "Average speed is 792.95% of the surrounding traffic's one",
+          "Average speed is 835.96% of the surrounding traffic's one",
+          "Average speed is 695.63% of the surrounding traffic's one",
+          "Average speed is 1687.58% of the surrounding traffic's one",
+          "Average speed is 9335.05% of the surrounding traffic's one",
+          "Average speed is 2568.31% of the surrounding traffic's one",
+          "Average speed is 962.87% of the surrounding traffic's one",
+          "Average speed is 867.05% of the surrounding traffic's one",
+          "Average speed is 597.96% of the surrounding traffic's one",
+          "Average speed is 438.79% of the surrounding traffic's one",
+          "Average speed is 366.91% of the surrounding traffic's one",
+          "Average speed is 248.37% of the surrounding traffic's one",
+          "Average speed is 187.9% of the surrounding traffic's one",
+          "Average speed is 187.9% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 79.619,
+      "duration_game_s": 23.15,
+      "wall_s": 416.5,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "hazard-at-side-lane-002",
+      "status": "Completed",
+      "driving_score": 100.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 1.0,
+      "num_infractions": 20,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 150.68% of the surrounding traffic's one",
+          "Average speed is 156.35% of the surrounding traffic's one",
+          "Average speed is 130.53% of the surrounding traffic's one",
+          "Average speed is 56.61% of the surrounding traffic's one",
+          "Average speed is 109.4% of the surrounding traffic's one",
+          "Average speed is 153.91% of the surrounding traffic's one",
+          "Average speed is 44.59% of the surrounding traffic's one",
+          "Average speed is 10.46% of the surrounding traffic's one",
+          "Average speed is 81.87% of the surrounding traffic's one",
+          "Average speed is 44.47% of the surrounding traffic's one",
+          "Average speed is 197.49% of the surrounding traffic's one",
+          "Average speed is 208.7% of the surrounding traffic's one",
+          "Average speed is 186.26% of the surrounding traffic's one",
+          "Average speed is 173.86% of the surrounding traffic's one",
+          "Average speed is 179.83% of the surrounding traffic's one",
+          "Average speed is 180.09% of the surrounding traffic's one",
+          "Average speed is 163.57% of the surrounding traffic's one",
+          "Average speed is 46.89% of the surrounding traffic's one",
+          "Average speed is 85.19% of the surrounding traffic's one",
+          "Average speed is 85.19% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 133.1,
+      "duration_game_s": 32.55,
+      "wall_s": 721.3,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "highway-exit-002",
+      "status": "Completed",
+      "driving_score": 58.213563,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.582136,
+      "num_infractions": 20,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.lincoln.mkz_2020 and id=3706 at (x=2615.751, y=3182.504, z=365.993)"
+        ],
+        "outside_route_lanes": [
+          "Agent went outside its route lanes for about 2.951 meters (2.98% of the completed route)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 230.73% of the surrounding traffic's one",
+          "Average speed is 220.27% of the surrounding traffic's one",
+          "Average speed is 287.98% of the surrounding traffic's one",
+          "Average speed is 305.1% of the surrounding traffic's one",
+          "Average speed is 76.92% of the surrounding traffic's one",
+          "Average speed is 105.43% of the surrounding traffic's one",
+          "Average speed is 99.16% of the surrounding traffic's one",
+          "Average speed is 149.76% of the surrounding traffic's one",
+          "Average speed is 112.79% of the surrounding traffic's one",
+          "Average speed is 121.72% of the surrounding traffic's one",
+          "Average speed is 160.44% of the surrounding traffic's one",
+          "Average speed is 262.11% of the surrounding traffic's one",
+          "Average speed is 153.37% of the surrounding traffic's one",
+          "Average speed is 114.8% of the surrounding traffic's one",
+          "Average speed is 89.51% of the surrounding traffic's one",
+          "Average speed is 53.57% of the surrounding traffic's one",
+          "Average speed is 71.48% of the surrounding traffic's one",
+          "Average speed is 71.48% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 99.127,
+      "duration_game_s": 14.8,
+      "wall_s": 330.2,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "interurban-actor-flow-004",
+      "status": "Failed - Agent deviated from the route",
+      "driving_score": 97.24,
+      "route_completion": 97.24,
+      "infraction_penalty": 1.0,
+      "num_infractions": 20,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 262.77% of the surrounding traffic's one",
+          "Average speed is 241.54% of the surrounding traffic's one",
+          "Average speed is 233.63% of the surrounding traffic's one",
+          "Average speed is 321.85% of the surrounding traffic's one",
+          "Average speed is 186.63% of the surrounding traffic's one",
+          "Average speed is 155.23% of the surrounding traffic's one",
+          "Average speed is 156.32% of the surrounding traffic's one",
+          "Average speed is 220.4% of the surrounding traffic's one",
+          "Average speed is 164.62% of the surrounding traffic's one",
+          "Average speed is 129.71% of the surrounding traffic's one",
+          "Average speed is 148.75% of the surrounding traffic's one",
+          "Average speed is 131.86% of the surrounding traffic's one",
+          "Average speed is 134.45% of the surrounding traffic's one",
+          "Average speed is 121.4% of the surrounding traffic's one",
+          "Average speed is 139.99% of the surrounding traffic's one",
+          "Average speed is 125.33% of the surrounding traffic's one",
+          "Average speed is 129.37% of the surrounding traffic's one",
+          "Average speed is 153.8% of the surrounding traffic's one",
+          "Average speed is 153.8% of the surrounding traffic's one"
+        ],
+        "route_dev": [
+          "Agent deviated from the route at (x=3893.899, y=4905.27, z=367.132)"
+        ]
+      },
+      "route_length_m": 112.631,
+      "duration_game_s": 14.95,
+      "wall_s": 241.6,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "merger-into-slow-traffic-v2-005",
+      "status": "Failed - Agent deviated from the route",
+      "driving_score": 45.5,
+      "route_completion": 45.5,
+      "infraction_penalty": 1.0,
+      "num_infractions": 8,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 195.39% of the surrounding traffic's one",
+          "Average speed is 225.38% of the surrounding traffic's one",
+          "Average speed is 344.01% of the surrounding traffic's one",
+          "Average speed is 295.27% of the surrounding traffic's one",
+          "Average speed is 273.79% of the surrounding traffic's one",
+          "Average speed is 262.12% of the surrounding traffic's one",
+          "Average speed is 250.02% of the surrounding traffic's one"
+        ],
+        "route_dev": [
+          "Agent deviated from the route at (x=498.8, y=-24.456, z=-0.004)"
+        ]
+      },
+      "route_length_m": 148.212,
+      "duration_game_s": 5.2,
+      "wall_s": 130.0,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "non-signalized-junction-left-turn-001",
+      "status": "Completed",
+      "driving_score": 100.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 1.0,
+      "num_infractions": 21,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 238.62% of the surrounding traffic's one",
+          "Average speed is 241.54% of the surrounding traffic's one",
+          "Average speed is 826.92% of the surrounding traffic's one",
+          "Average speed is 520.56% of the surrounding traffic's one",
+          "Average speed is 95.85% of the surrounding traffic's one",
+          "Average speed is 22.59% of the surrounding traffic's one",
+          "Average speed is 111.18% of the surrounding traffic's one",
+          "Average speed is 218.99% of the surrounding traffic's one",
+          "Average speed is 358.21% of the surrounding traffic's one",
+          "Average speed is 384.35% of the surrounding traffic's one",
+          "Average speed is 324.65% of the surrounding traffic's one",
+          "Average speed is 447.18% of the surrounding traffic's one",
+          "Average speed is 488.66% of the surrounding traffic's one",
+          "Average speed is 543.77% of the surrounding traffic's one",
+          "Average speed is 457.24% of the surrounding traffic's one",
+          "Average speed is 697.72% of the surrounding traffic's one",
+          "Average speed is 848.43% of the surrounding traffic's one",
+          "Average speed is 557.36% of the surrounding traffic's one",
+          "Average speed is 428.94% of the surrounding traffic's one",
+          "Average speed is 438.52% of the surrounding traffic's one",
+          "Average speed is 438.52% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 79.28,
+      "duration_game_s": 17.0,
+      "wall_s": 359.9,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "non-signalized-junction-left-turn-enter-flow-002",
+      "status": "Completed",
+      "driving_score": 48.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.48,
+      "num_infractions": 19,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.mini.cooper_s_2021 and id=161 at (x=268.593, y=-246.526, z=-0.0)"
+        ],
+        "stop_infraction": [
+          "Agent ran a stop with id=39 at (x=255.345, y=-258.509, z=0.02)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 269.21% of the surrounding traffic's one",
+          "Average speed is 772.29% of the surrounding traffic's one",
+          "Average speed is 958.95% of the surrounding traffic's one",
+          "Average speed is 92.34% of the surrounding traffic's one",
+          "Average speed is 37.46% of the surrounding traffic's one",
+          "Average speed is 118.87% of the surrounding traffic's one",
+          "Average speed is 149.03% of the surrounding traffic's one",
+          "Average speed is 171.26% of the surrounding traffic's one",
+          "Average speed is 172.53% of the surrounding traffic's one",
+          "Average speed is 345.96% of the surrounding traffic's one",
+          "Average speed is 240.27% of the surrounding traffic's one",
+          "Average speed is 243.53% of the surrounding traffic's one",
+          "Average speed is 284.68% of the surrounding traffic's one",
+          "Average speed is 211.48% of the surrounding traffic's one",
+          "Average speed is 44.27% of the surrounding traffic's one",
+          "Average speed is 5.53% of the surrounding traffic's one",
+          "Average speed is 5.53% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 81.221,
+      "duration_game_s": 60.85,
+      "wall_s": 789.7,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "non-signalized-junction-right-turn-003",
+      "status": "Completed",
+      "driving_score": 80.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.8,
+      "num_infractions": 21,
+      "infractions": {
+        "stop_infraction": [
+          "Agent ran a stop with id=716 at (x=-2582.924, y=-75.845, z=173.276)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 233.92% of the surrounding traffic's one",
+          "Average speed is 796.37% of the surrounding traffic's one",
+          "Average speed is 804.78% of the surrounding traffic's one",
+          "Average speed is 473.47% of the surrounding traffic's one",
+          "Average speed is 351.82% of the surrounding traffic's one",
+          "Average speed is 259.56% of the surrounding traffic's one",
+          "Average speed is 199.06% of the surrounding traffic's one",
+          "Average speed is 93.5% of the surrounding traffic's one",
+          "Average speed is 126.85% of the surrounding traffic's one",
+          "Average speed is 118.17% of the surrounding traffic's one",
+          "Average speed is 226.14% of the surrounding traffic's one",
+          "Average speed is 307.48% of the surrounding traffic's one",
+          "Average speed is 287.87% of the surrounding traffic's one",
+          "Average speed is 403.02% of the surrounding traffic's one",
+          "Average speed is 524.99% of the surrounding traffic's one",
+          "Average speed is 509.44% of the surrounding traffic's one",
+          "Average speed is 1024.49% of the surrounding traffic's one",
+          "Average speed is 729.82% of the surrounding traffic's one",
+          "Average speed is 578.77% of the surrounding traffic's one",
+          "Average speed is 578.77% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 74.418,
+      "duration_game_s": 10.85,
+      "wall_s": 269.3,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "pedestrian-crossing-004",
+      "status": "Failed - Agent deviated from the route",
+      "driving_score": 30.012,
+      "route_completion": 50.02,
+      "infraction_penalty": 0.6,
+      "num_infractions": 10,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.ford.mustang and id=163 at (x=254.775, y=-251.645, z=0.012)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 245.06% of the surrounding traffic's one",
+          "Average speed is 1896.56% of the surrounding traffic's one",
+          "Average speed is 764.5% of the surrounding traffic's one",
+          "Average speed is 81.71% of the surrounding traffic's one",
+          "Average speed is 17.41% of the surrounding traffic's one",
+          "Average speed is 97.11% of the surrounding traffic's one",
+          "Average speed is 286.34% of the surrounding traffic's one",
+          "Average speed is 499.82% of the surrounding traffic's one"
+        ],
+        "route_dev": [
+          "Agent deviated from the route at (x=228.958, y=-249.627, z=-0.002)"
+        ]
+      },
+      "route_length_m": 69.967,
+      "duration_game_s": 15.0,
+      "wall_s": 0.0,
+      "returncode": null,
+      "attempts": 1
+    },
+    {
+      "route": "signalized-junction-left-turn-001",
+      "status": "Completed",
+      "driving_score": 60.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.6,
+      "num_infractions": 19,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.mini.cooper_s_2021 and id=3853 at (x=2489.958, y=4890.628, z=367.363)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 221.24% of the surrounding traffic's one",
+          "Average speed is 283.33% of the surrounding traffic's one",
+          "Average speed is 929.26% of the surrounding traffic's one",
+          "Average speed is 156.34% of the surrounding traffic's one",
+          "Average speed is 33.53% of the surrounding traffic's one",
+          "Average speed is 401.47% of the surrounding traffic's one",
+          "Average speed is 681.46% of the surrounding traffic's one",
+          "Average speed is 699.71% of the surrounding traffic's one",
+          "Average speed is 284.08% of the surrounding traffic's one",
+          "Average speed is 299.08% of the surrounding traffic's one",
+          "Average speed is 869.19% of the surrounding traffic's one",
+          "Average speed is 1802.76% of the surrounding traffic's one",
+          "Average speed is 964.45% of the surrounding traffic's one",
+          "Average speed is 734.87% of the surrounding traffic's one",
+          "Average speed is 613.77% of the surrounding traffic's one",
+          "Average speed is 370.92% of the surrounding traffic's one",
+          "Average speed is 339.64% of the surrounding traffic's one",
+          "Average speed is 339.64% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 81.837,
+      "duration_game_s": 15.3,
+      "wall_s": 309.9,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "signalized-junction-left-turn-enter-flow-001",
+      "status": "Completed",
+      "driving_score": 60.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.6,
+      "num_infractions": 20,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.ford.mustang and id=165 at (x=197.872, y=-308.532, z=0.022)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 371.0% of the surrounding traffic's one",
+          "Average speed is 307.11% of the surrounding traffic's one",
+          "Average speed is 293.49% of the surrounding traffic's one",
+          "Average speed is 242.11% of the surrounding traffic's one",
+          "Average speed is 20.4% of the surrounding traffic's one",
+          "Average speed is 183.58% of the surrounding traffic's one",
+          "Average speed is 358.31% of the surrounding traffic's one",
+          "Average speed is 544.22% of the surrounding traffic's one",
+          "Average speed is 379.68% of the surrounding traffic's one",
+          "Average speed is 360.16% of the surrounding traffic's one",
+          "Average speed is 298.38% of the surrounding traffic's one",
+          "Average speed is 612.92% of the surrounding traffic's one",
+          "Average speed is 1557.14% of the surrounding traffic's one",
+          "Average speed is 587.44% of the surrounding traffic's one",
+          "Average speed is 258.14% of the surrounding traffic's one",
+          "Average speed is 252.26% of the surrounding traffic's one",
+          "Average speed is 299.21% of the surrounding traffic's one",
+          "Average speed is 332.92% of the surrounding traffic's one",
+          "Average speed is 332.92% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 85.496,
+      "duration_game_s": 14.05,
+      "wall_s": 239.4,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "signalized-junction-right-turn-004",
+      "status": "Completed",
+      "driving_score": 60.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 0.6,
+      "num_infractions": 22,
+      "infractions": {
+        "collisions_vehicle": [
+          "Agent collided against object with type=vehicle.lincoln.mkz_2017 and id=170 at (x=-108.827, y=95.111, z=-0.005)"
+        ],
+        "min_speed_infractions": [
+          "Average speed is 199.81% of the surrounding traffic's one",
+          "Average speed is 442.03% of the surrounding traffic's one",
+          "Average speed is 45248.81% of the surrounding traffic's one",
+          "Average speed is 3485.27% of the surrounding traffic's one",
+          "Average speed is 1341.33% of the surrounding traffic's one",
+          "Average speed is 397.14% of the surrounding traffic's one",
+          "Average speed is 48.48% of the surrounding traffic's one",
+          "Average speed is 131.8% of the surrounding traffic's one",
+          "Average speed is 311.83% of the surrounding traffic's one",
+          "Average speed is 392.97% of the surrounding traffic's one",
+          "Average speed is 453.23% of the surrounding traffic's one",
+          "Average speed is 499.46% of the surrounding traffic's one",
+          "Average speed is 521.92% of the surrounding traffic's one",
+          "Average speed is 484.58% of the surrounding traffic's one",
+          "Average speed is 501.11% of the surrounding traffic's one",
+          "Average speed is 608.19% of the surrounding traffic's one",
+          "Average speed is 469.38% of the surrounding traffic's one",
+          "Average speed is 343.36% of the surrounding traffic's one",
+          "Average speed is 299.06% of the surrounding traffic's one",
+          "Average speed is 229.71% of the surrounding traffic's one",
+          "Average speed is 229.71% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 77.468,
+      "duration_game_s": 11.6,
+      "wall_s": 249.6,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "t_-junction-002",
+      "status": "Completed",
+      "driving_score": 100.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 1.0,
+      "num_infractions": 19,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 71.95% of the surrounding traffic's one",
+          "Average speed is 118.05% of the surrounding traffic's one",
+          "Average speed is 50.02% of the surrounding traffic's one",
+          "Average speed is 115.57% of the surrounding traffic's one",
+          "Average speed is 96.78% of the surrounding traffic's one",
+          "Average speed is 154.9% of the surrounding traffic's one",
+          "Average speed is 93.01% of the surrounding traffic's one",
+          "Average speed is 64.54% of the surrounding traffic's one",
+          "Average speed is 88.7% of the surrounding traffic's one",
+          "Average speed is 152.93% of the surrounding traffic's one",
+          "Average speed is 14.25% of the surrounding traffic's one",
+          "Average speed is 919.71% of the surrounding traffic's one",
+          "Average speed is 695.91% of the surrounding traffic's one",
+          "Average speed is 838.82% of the surrounding traffic's one",
+          "Average speed is 831.38% of the surrounding traffic's one",
+          "Average speed is 534.24% of the surrounding traffic's one",
+          "Average speed is 360.08% of the surrounding traffic's one",
+          "Average speed is 292.06% of the surrounding traffic's one",
+          "Average speed is 292.06% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 120.817,
+      "duration_game_s": 50.1,
+      "wall_s": 719.9,
+      "returncode": 0,
+      "attempts": 1
+    },
+    {
+      "route": "vehicle-turning-route-pedestrian-003",
+      "status": "Completed",
+      "driving_score": 100.0,
+      "route_completion": 100.0,
+      "infraction_penalty": 1.0,
+      "num_infractions": 20,
+      "infractions": {
+        "min_speed_infractions": [
+          "Average speed is 213.54% of the surrounding traffic's one",
+          "Average speed is 177.82% of the surrounding traffic's one",
+          "Average speed is 84.92% of the surrounding traffic's one",
+          "Average speed is 133.94% of the surrounding traffic's one",
+          "Average speed is 125.66% of the surrounding traffic's one",
+          "Average speed is 12.98% of the surrounding traffic's one",
+          "Average speed is 124.92% of the surrounding traffic's one",
+          "Average speed is 147.24% of the surrounding traffic's one",
+          "Average speed is 45.55% of the surrounding traffic's one",
+          "Average speed is 253.11% of the surrounding traffic's one",
+          "Average speed is 641.95% of the surrounding traffic's one",
+          "Average speed is 967.8% of the surrounding traffic's one",
+          "Average speed is 747.59% of the surrounding traffic's one",
+          "Average speed is 452.64% of the surrounding traffic's one",
+          "Average speed is 376.14% of the surrounding traffic's one",
+          "Average speed is 346.46% of the surrounding traffic's one",
+          "Average speed is 260.57% of the surrounding traffic's one",
+          "Average speed is 208.23% of the surrounding traffic's one",
+          "Average speed is 152.12% of the surrounding traffic's one",
+          "Average speed is 152.12% of the surrounding traffic's one"
+        ]
+      },
+      "route_length_m": 74.8,
+      "duration_game_s": 25.95,
+      "wall_s": 575.7,
+      "returncode": 0,
+      "attempts": 1
+    }
+  ]
+}
