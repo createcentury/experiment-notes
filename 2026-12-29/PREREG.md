@@ -27,3 +27,8 @@ No LLM run of this study had been started.
 2. k3-reward at beta 0.3 collapses or is unstable (0.5).
 3. k1-loss is unstable at one or more beta (0.3).
 4. At beta 0.1, |F(k1-reward) - F(k3-loss)| < 3 points (0.75).
+
+## Addendum 1 (2026-12-29, after smoke test 1, before any real run)
+Smoke test 1 (3 steps) crashed twice: host RAM (Ray workers) and GPU memory (vLLM wake-up). Seen: timings,
+errors and metric key names; no metric values. Changes: 2 rollout-agent and 2 reward workers, 1 storage unit,
+vLLM memory fraction 0.4 -> 0.3, log-prob micro-batch 16. `judge.py`: the validation key is `acc/mean@1`.

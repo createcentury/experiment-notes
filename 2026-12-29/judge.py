@@ -2,7 +2,7 @@
 """Applies the rules of PREREG.md to logs/<tag>.log (verl console output)."""
 import glob, os, re, sys
 
-VAL = re.compile(r"(?:val-core/[^ :]*/acc/mean|test_score/[^ :]*|val/test_score/[^ :]*):(?:np\.float\d+\()?([0-9.eE+-]+)")
+VAL = re.compile(r"(?:val-core/[^ :]*/acc/mean(?:@\d+)?|test_score/[^ :]*|val/test_score/[^ :]*):(?:np\.float\d+\()?([0-9.eE+-]+)")
 for path in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else "logs", "*.log"))):
     ev = {}
     for line in open(path, errors="replace"):
