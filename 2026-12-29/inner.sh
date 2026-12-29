@@ -27,6 +27,8 @@ PYTHONUNBUFFERED=1 python3 -m verl.trainer.main_ppo \
  actor_rollout_ref.rollout.val_kwargs.do_sample=True actor_rollout_ref.rollout.val_kwargs.temperature=1.0 \
  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=16 \
  algorithm.adv_estimator=rloo \
+ actor_rollout_ref.actor.fsdp_config.param_offload=True actor_rollout_ref.actor.fsdp_config.optimizer_offload=True \
+ actor_rollout_ref.ref.fsdp_config.param_offload=True \
  actor_rollout_ref.rollout.agent.num_workers=2 reward.num_workers=2 \
  ++transfer_queue.backend.SimpleStorage.num_data_storage_units=1 \
  $KL \

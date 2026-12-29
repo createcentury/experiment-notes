@@ -32,3 +32,7 @@ No LLM run of this study had been started.
 Smoke test 1 (3 steps) crashed twice: host RAM (Ray workers) and GPU memory (vLLM wake-up). Seen: timings,
 errors and metric key names; no metric values. Changes: 2 rollout-agent and 2 reward workers, 1 storage unit,
 vLLM memory fraction 0.4 -> 0.3, log-prob micro-batch 16. `judge.py`: the validation key is `acc/mean@1`.
+
+## Addendum 2 (2026-12-29, after smoke test 2, before any real run)
+Smoke test 2 (12 steps) crashed at the vLLM wake-up (GPU memory); no metric values were looked at.
+Change: actor parameters, optimizer state and reference parameters are offloaded to CPU when idle.
