@@ -10,7 +10,9 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
-<link rel="stylesheet" href="{root}style.css"></head><body><main>
+<link rel="stylesheet" href="{root}style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
 """
 FOOT = """<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
 assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
@@ -105,7 +107,7 @@ With 300 questions per ratio the standard error is about 3 points.</p>
 index = HEAD.format(title="ML experiment notes", root="") + """
 <h1>ML experiment notes</h1>
 <p>Short, dated write-ups of small ML experiments, including the negative and inconclusive ones.</p>
-<p>The common thread is reward design and verifiers for RL on language models, plus a few small RL and control experiments. All of it is small scale (models up to a few billion parameters, one GPU, few seeds); each note says what it does not show.</p>
+<p>The common thread is reward design and verifiers for RL on language models, plus a few small RL and control experiments. Training runs are small scale (one GPU, few seeds; larger models only with LoRA or for inference); each note says what it does not show.</p>
 <h2>Original hypotheses &amp; ablations</h2>
 <ul class="entries">
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
@@ -141,7 +143,8 @@ verl = HEAD.format(title="verl quickstart: PPO vs GRPO (2026-12-19)", root="../"
 <p>The <a href="https://github.com/verl-project/verl">verl</a> quickstart task (GSM8K, Qwen2.5-0.5B-Instruct, batch 256, 2 epochs = {len(pp)} steps)
 twice: PPO as in the quickstart (GAE advantage with a learned critic), and GRPO (no critic, 5 sampled responses per prompt,
 KL loss with coefficient 0.001). verl commit <code>ce195c9</code>, Docker image <code>verlai/verl:vllm024.dev2</code>, one 96&nbsp;GB GPU on native
-Ubuntu 24.04. The same setup failed on Windows + WSL2 (vLLM sleep mode and cross-process weight transfer are not supported there).</p>
+Ubuntu 24.04. My attempts on Windows + WSL2 on the same machine did not complete a training step; the driver also changed with the OS,
+so the cause is not isolated (<a href="https://createcentury.github.io/compute-notes/verl-wsl2/">details</a>).</p>
 
 <h2>Results</h2>
 <img src="verl_ppo_vs_grpo.png" alt="PPO vs GRPO: train reward, validation accuracy, accuracy vs time">
@@ -168,14 +171,22 @@ open("2026-12-19/index.html", "w").write(verl)
 
 open("2026-12-20/index.html", "w").write(entry)
 open("index.html", "w").write(index)
-open("style.css", "w").write("""body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1d1f;background:#fff;margin:0}
-main{max-width:760px;margin:0 auto;padding:2rem 1.2rem 4rem}h1{font-size:1.7rem;line-height:1.25}h2{margin-top:2.2rem;font-size:1.25rem}
-h3{font-size:1.05rem;margin-top:1.6rem}table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.6rem 0}
-th,td{border-bottom:1px solid #ddd;padding:.3rem .5rem;text-align:right}th:first-child,td:first-child{text-align:left}
-thead th{border-bottom:2px solid #999}img{max-width:100%;margin:.6rem 0}.meta,.note{color:#555;font-size:.9rem}
-code{background:#f3f3f5;padding:0 .25em;border-radius:3px}footer{margin-top:3rem;color:#555;font-size:.85rem;border-top:1px solid #ddd}
-a{color:#0b5cad}ul.entries{padding-left:1.1rem}
+open("style.css", "w").write("""body{font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1d1f;background:#fff;margin:0;padding:0;max-width:none}
+nav,main{max-width:760px;margin:0 auto;padding-left:1.2rem;padding-right:1.2rem}
+nav{padding-top:1.1rem;padding-bottom:.7rem;border-bottom:1px solid #e3e3e6;font-size:.9rem;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+nav a{text-decoration:none;color:#555}nav a:first-child{font-weight:600;color:#1d1d1f;margin-right:auto}
+main{padding-top:1.4rem;padding-bottom:4rem}h1{font-size:1.7rem;line-height:1.25;margin:.6rem 0 .8rem}
+h2{margin-top:2.2rem;font-size:1.25rem;line-height:1.3}h3{font-size:1.05rem;margin-top:1.6rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45;margin:.8rem 0 1.2rem}
+th,td{border-bottom:1px solid #ddd;padding:.4rem .5rem;text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}
+th{border-bottom:2px solid #999}table.text th,table.text td{text-align:left}
+img{max-width:100%;margin:.6rem 0}.meta,.note{color:#555;font-size:.9rem}li{margin:.25rem 0}
+code{font-size:.9em;background:#f3f3f5;padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+pre code{display:block;padding:.6rem;overflow-x:auto}a{color:#0b5cad}ul.entries{padding-left:1.1rem}
+footer{margin-top:3rem;color:#555;font-size:.85rem;border-top:1px solid #ddd}.katex-display{overflow-x:auto;overflow-y:hidden}
+@media (max-width:600px){table{display:block;overflow-x:auto}}
 """)
+
 
 
 # 2026-12-22: CartPole ablation. Every number on the page is computed here from 2026-12-22/results.

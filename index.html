@@ -3,11 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ML experiment notes</title>
-<link rel="stylesheet" href="style.css"></head><body><main>
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<main>
 
 <h1>ML experiment notes</h1>
 <p>Short, dated write-ups of small ML experiments, including the negative and inconclusive ones.</p>
-<p>The common thread is reward design and verifiers for RL on language models, plus a few small RL and control experiments. All of it is small scale (models up to a few billion parameters, one GPU, few seeds); each note says what it does not show.</p>
+<p>The common thread is reward design and verifiers for RL on language models, plus a few small RL and control experiments. Training runs are small scale (one GPU, few seeds; larger models only with LoRA or for inference); each note says what it does not show.</p>
 <h2>Original hypotheses &amp; ablations</h2>
 <ul class="entries">
 <li><a href="2026-12-20/">2026-12-20</a> &mdash; Buzzer quiz &times; optimal stopping &times; RLVR: GRPO with an abstention reward on prefix-cut Japanese quiz questions (work in progress)</li>
