@@ -182,6 +182,7 @@ th,td{border-bottom:1px solid #ddd;padding:.4rem .5rem;text-align:right;vertical
 th{border-bottom:2px solid #999}table.text th,table.text td{text-align:left}
 img{max-width:100%;margin:.6rem 0}.meta,.note{color:#555;font-size:.9rem}li{margin:.25rem 0}
 code{font-size:.9em;background:#f3f3f5;padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;font-size:.85rem}
 pre code{display:block;padding:.6rem;overflow-x:auto}a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 footer{margin-top:3rem;color:#555;font-size:.85rem;border-top:1px solid #ddd}.katex-display{overflow-x:auto;overflow-y:hidden}
 @media (max-width:600px){table{display:block;overflow-x:auto}}
@@ -311,7 +312,7 @@ design cannot separate from the advantage type.</p>
 
 <h2>Files</h2>
 <p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
+<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22/results">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
 """ + FOOT
 open("2026-12-22/index.html", "w").write(page)
 
@@ -424,9 +425,9 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <ul>
 <li>By these rules the pattern was <b>replicated in two further seeds</b>: the lenient run writes more numbers than the strict run (ratio 1.4&ndash;1.5), ends with lower strict accuracy, and the KL penalty keeps the growth below half.</li>
 <li>The magnitude varies a lot: the strict gap is 6.3, 7.0 and 17.0 points. The P1 threshold (8 points) is met in seed 2 only, so P1 &ldquo;confirmed&rdquo; holds in one of three seeds.</li>
-<li>Three seeds: no p-values, no confidence intervals; the two-stream rule I use for claims (8 seeds) is not met. This is still exploratory, and it is not a mechanism claim.
+<li>Three seeds: no p-values, no confidence intervals; this is below the 8 seeds I require before making a claim. This is still exploratory, and it is not a mechanism claim.
 The text of the outputs of the three seeds was not read (only one extra run was, see below).</li>
-<li>Condition 4b, seed 1 (described, not tested): <code>{c4b1}</code>.</li>
+<li>Condition 4b, seed 1 (described, not tested): <code>{c4b1.split(': ', 1)[1]}</code>.</li>
 </ul>
 
 <h2>What the lenient-only passes look like (one extra run, 2026-12-25)</h2>
@@ -456,7 +457,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 </ul>
 <table><thead><tr><th>crashed attempt</th><th>cause</th><th>steps logged</th></tr></thead><tbody>
 {crash}</tbody></table>
-<p class="note">The crashed runs are kept in <a href="results/">results/</a> and nothing from them is used.</p>
+<p class="note">The crashed runs are kept in <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> and nothing from them is used.</p>
 
 <h2>Next</h2>
 <ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
@@ -465,7 +466,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 """ + FOOT
@@ -589,7 +590,7 @@ Finding where a departure starts also needs the same human recognition as above.
 
 <h2>Files</h2>
 <p><a href="analyze.py">analyze.py</a> (time per mode from <code>results/*/events.jsonl</code>), <a href="make_fig.py">make_fig.py</a>, <a href="analysis_output.txt">analysis_output.txt</a>,
-<a href="results/">results/</a> (mode events, frame timestamps, inference-time summary; no frames or controller logs), <a href="README.md">README</a>.
+<a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-25/results">results/</a> (mode events, frame timestamps, inference-time summary; no frames or controller logs), <a href="README.md">README</a>.
 The recording and training code lives in two private repositories and is not included here.</p>
 """ + FOOT
 open("2026-12-25/index.html", "w").write(page25)
@@ -683,6 +684,6 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 
 <h2>Files</h2>
 <p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_phase2.py">judge_phase2.py</a>, <a href="aggregate_phase1.py">aggregate_phase1.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="scripts/">run scripts</a>, <a href="results/">per-run summaries</a>.</p>
+<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/scripts">run scripts</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/results">per-run summaries</a>.</p>
 """ + FOOT
 open("2026-12-26/index.html", "w").write(page)

@@ -82,9 +82,9 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <ul>
 <li>By these rules the pattern was <b>replicated in two further seeds</b>: the lenient run writes more numbers than the strict run (ratio 1.4&ndash;1.5), ends with lower strict accuracy, and the KL penalty keeps the growth below half.</li>
 <li>The magnitude varies a lot: the strict gap is 6.3, 7.0 and 17.0 points. The P1 threshold (8 points) is met in seed 2 only, so P1 &ldquo;confirmed&rdquo; holds in one of three seeds.</li>
-<li>Three seeds: no p-values, no confidence intervals; the two-stream rule I use for claims (8 seeds) is not met. This is still exploratory, and it is not a mechanism claim.
+<li>Three seeds: no p-values, no confidence intervals; this is below the 8 seeds I require before making a claim. This is still exploratory, and it is not a mechanism claim.
 The text of the outputs of the three seeds was not read (only one extra run was, see below).</li>
-<li>Condition 4b, seed 1 (described, not tested): <code>4b seed 1 (described, not tested): strict 0.410 -&gt; 0.423 (c1 seed 1: 0.470); numtok ratio to c1 1.36; lenient-strict 0.157</code>.</li>
+<li>Condition 4b, seed 1 (described, not tested): <code>strict 0.410 -&gt; 0.423 (c1 seed 1: 0.470); numtok ratio to c1 1.36; lenient-strict 0.157</code>.</li>
 </ul>
 
 <h2>What the lenient-only passes look like (one extra run, 2026-12-25)</h2>
@@ -123,7 +123,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 <tr><td>4b, first attempt (micro-batch 4)</td><td>CUDA out of memory</td><td>1</td></tr>
 <tr><td>4b, second attempt (micro-batch 2, expandable segments)</td><td>CUDA out of memory</td><td>2</td></tr>
 </tbody></table>
-<p class="note">The crashed runs are kept in <a href="results/">results/</a> and nothing from them is used.</p>
+<p class="note">The crashed runs are kept in <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> and nothing from them is used.</p>
 
 <h2>Next</h2>
 <ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
@@ -132,7 +132,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 
 <h2>Files</h2>
 <p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">results/</a> (per-step logs, run logs, analysis output),
+<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> (per-step logs, run logs, analysis output),
 <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
 Not re-run on a second machine.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
