@@ -36,3 +36,7 @@ vLLM memory fraction 0.4 -> 0.3, log-prob micro-batch 16. `judge.py`: the valida
 ## Addendum 2 (2026-12-29, after smoke test 2, before any real run)
 Smoke test 2 (12 steps) crashed at the vLLM wake-up (GPU memory); no metric values were looked at.
 Change: actor parameters, optimizer state and reference parameters are offloaded to CPU when idle.
+
+## Addendum 3 (2026-12-29, after smoke test 3, before any real run)
+Smoke test 3 (13 steps) crashed on host RAM (Ray memory monitor); no metric values were looked at.
+Change: `RAY_memory_monitor_refresh_ms=0`, so that the host's 8 GB swap can be used.
