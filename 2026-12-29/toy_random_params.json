@@ -1,0 +1,29 @@
+{
+ "b_small": {
+  "std_a": 1.0,
+  "std_b": 0.1,
+  "draws": 500,
+  "median_sqbias_k3reward_over_k3loss": 36.171060826200645,
+  "frac_k3reward_more_biased_than_k3loss": 0.994,
+  "frac_k3loss_more_biased_than_k1loss": 0.046,
+  "frac_k3reward_cosine_negative": 0.61
+ },
+ "b_medium": {
+  "std_a": 1.0,
+  "std_b": 0.3,
+  "draws": 500,
+  "median_sqbias_k3reward_over_k3loss": 7.335056247251046,
+  "frac_k3reward_more_biased_than_k3loss": 0.942,
+  "frac_k3loss_more_biased_than_k1loss": 0.218,
+  "frac_k3reward_cosine_negative": 0.588
+ },
+ "b_large": {
+  "std_a": 1.0,
+  "std_b": 1.0,
+  "draws": 500,
+  "median_sqbias_k3reward_over_k3loss": 1.5670345734652398,
+  "frac_k3reward_more_biased_than_k3loss": 0.704,
+  "frac_k3loss_more_biased_than_k1loss": 0.464,
+  "frac_k3reward_cosine_negative": 0.48
+ }
+}
