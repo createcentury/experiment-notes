@@ -183,6 +183,7 @@ th{border-bottom:2px solid #999}table.text th,table.text td{text-align:left}
 img{max-width:100%;margin:.6rem 0}.meta,.note{color:#555;font-size:.9rem}li{margin:.25rem 0}
 code{font-size:.9em;background:#f3f3f5;padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
 pre{overflow-x:auto;font-size:.85rem}
+.tldr{background:#f6f7f9;border-left:3px solid #0b5cad;padding:.6rem .9rem;border-radius:3px}
 pre code{display:block;padding:.6rem;overflow-x:auto}a{color:#0b5cad}ul.entries{padding-left:1.1rem}
 footer{margin-top:3rem;color:#555;font-size:.85rem;border-top:1px solid #ddd}.katex-display{overflow-x:auto;overflow-y:hidden}
 @media (max-width:600px){table{display:block;overflow-x:auto}}
@@ -488,7 +489,7 @@ page25 = HEAD.format(title="Closed-loop behaviour cloning with human-gated DAgge
 <h1>Closed-loop behaviour cloning with human-gated DAgger on a Switch 2 game</h1>
 <p class="meta">2026-12-25 &middot; not pre-registered (one prediction written before the last run) &middot; one run per policy &middot; exploratory</p>
 
-<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Summary.</b> On the course used for training (course 1), <b>all six closed-loop runs finished three laps</b> (&pi;0 to &pi;3 with human corrections; &pi;4 twice with almost none).
+<p class="tldr"><b>TL;DR.</b> On the course used for training (course 1), <b>all six closed-loop runs finished three laps</b> (&pi;0 to &pi;3 with human corrections; &pi;4 twice with almost none).
 On <b>Rainbow Road</b> (never trained on) the policy <b>failed: it did not make progress, stopped and stayed in place, and did not finish</b>.</p>
 
 <h2>Question</h2>
@@ -687,3 +688,12 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 <a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/scripts">run scripts</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/results">per-run summaries</a>.</p>
 """ + FOOT
 open("2026-12-26/index.html", "w").write(page)
+
+
+# TL;DR box under the date line of each note
+TLDR = {'2026-12-19': 'Both recipes ran on one GPU. GRPO ended higher (validation accuracy 0.519 vs 0.460 for PPO) but needed 4.8&times; the training time. One run each.', '2026-12-20': 'A 3B model learned to always abstain, which is what the reward favours at its accuracy. A 12B LoRA learned to answer depending on how much of the question is shown, but its mean reward did not improve (0.054 &rarr; 0.051). The confidence-threshold baseline is still missing.', '2026-12-22': 'On CartPole, GAE gave most of the gain in final return (median 317 &rarr; 469). The PPO clip cut ratio drift (0.541 &rarr; 0.037) but did not significantly raise the final return. 10 seeds, one easy environment.', '2026-12-24': 'With a lenient verifier a 0.5B model wrote more numbers and ended with lower strict accuracy than with a strict one, in all three seeds; a KL penalty kept the growth in numbers below half. Exploratory: three seeds, small model.', '2026-12-26': 'Best-of-N critic selection (FLUTE) alone raised the driving score on Fail2Drive by +7.09 (95% interval [+1.67, +12.81]) and showed no detectable effect on Bench2Drive. HARP training was not run.'}
+for d, t in TLDR.items():
+    f = f"{d}/index.html"; s = open(f).read()
+    s, n = re.subn(r'(<p class="meta">.*?</p>)', lambda m: m.group(1) + f'\n<p class="tldr"><b>TL;DR.</b> {t}</p>', s, count=1, flags=re.S)
+    assert n == 1, d
+    open(f, "w").write(s)

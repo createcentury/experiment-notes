@@ -10,6 +10,7 @@
 <p><a href="../">&larr; all notes</a></p>
 <h1>Buzzer quiz &times; optimal stopping &times; RLVR</h1>
 <p class="meta">2026-12-20 &middot; work in progress &middot; single seed</p>
+<p class="tldr"><b>TL;DR.</b> A 3B model learned to always abstain, which is what the reward favours at its accuracy. A 12B LoRA learned to answer depending on how much of the question is shown, but its mean reward did not improve (0.054 &rarr; 0.051). The confidence-threshold baseline is still missing.</p>
 
 <h2>Question</h2>
 <p>Can an LLM trained with GRPO learn <em>when</em> to answer a quiz question that is cut off part-way, and when to

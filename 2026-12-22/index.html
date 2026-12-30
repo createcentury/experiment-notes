@@ -10,6 +10,7 @@
 <p><a href="../">&larr; all notes</a></p>
 <h1>What do GAE and the PPO clip buy? A CartPole ablation</h1>
 <p class="meta">2026-12-22 &middot; pre-registered &middot; 10 seeds per configuration &middot; one small environment</p>
+<p class="tldr"><b>TL;DR.</b> On CartPole, GAE gave most of the gain in final return (median 317 &rarr; 469). The PPO clip cut ratio drift (0.541 &rarr; 0.037) but did not significantly raise the final return. 10 seeds, one easy environment.</p>
 
 <h2>Question</h2>
 <p>PPO combines two ideas on top of plain policy gradient: a learned critic with generalised advantage estimation (GAE), and a clipped
