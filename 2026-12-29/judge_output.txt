@@ -1,0 +1,13 @@
+k1-loss_b0.05_s150     P0=  0.5 F= 49.0 max_drop=  6.5 stable
+k1-loss_b0.1_s150      P0=  0.6 F= 50.4 max_drop=  0.5 stable
+k1-loss_b0.3_s150      P0=  0.4 F=  0.0 max_drop= 36.8 collapse
+k1-reward_b0.05_s150   P0=  0.8 F= 34.2 max_drop=  2.0 stable
+k1-reward_b0.1_s150    P0=  1.0 F= 10.8 max_drop=  2.5 stable
+k1-reward_b0.3_s150    P0=  0.9 F=  2.2 max_drop=  1.1 stable
+k3-loss_b0.05_s150     P0=  0.5 F= 36.0 max_drop=  4.7 stable
+k3-loss_b0.1_s150      P0=  0.9 F= 16.1 max_drop=  8.7 stable
+k3-loss_b0.3_s150      P0=  0.8 F=  2.1 max_drop=  1.0 stable
+k3-reward_b0.05_s150   P0=  0.8 F= 41.7 max_drop= 10.9 unstable
+k3-reward_b0.1_s150    P0=  0.5 F= 39.7 max_drop=  7.4 stable
+k3-reward_b0.3_s150    P0=  0.8 F=  0.0 max_drop=  5.5 collapse
+none_b0_s150           P0=  0.5 F= 48.0 max_drop=  3.1 stable

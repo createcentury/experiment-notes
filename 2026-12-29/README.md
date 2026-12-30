@@ -36,15 +36,71 @@ Squared gradient bias, T = 20, delta = 1:
 Checks in the script: the enumerated true gradient equals a finite difference of the exact KL, and the
 Monte Carlo means are within 5 standard errors of the enumeration.
 
-### Part 2: LLM runs (paper section 4.1, scaled down) - running
+### Part 2: LLM runs (paper section 4.1, scaled down) - done, one seed, exploratory
 Design, predictions and decision rules: `PREREG.md` (with three addenda on memory settings). Verdicts: `judge.py`.
-No results yet.
+All 13 runs finished. Final Pass@1 (mean of steps 130, 140, 150; %), from `judge_output.txt`; beta = 0 gives 48.0:
+
+| | beta 0.05 | beta 0.1 | beta 0.3 |
+|---|---|---|---|
+| K1 in reward | 34.2 | 10.8 | 2.2 |
+| K1 in loss | 49.0 | 50.4 | 0.0 (collapse) |
+| K3 in reward | 41.7 (unstable) | 39.7 | 0.0 (collapse) |
+| K3 in loss | 36.0 | 16.1 | 2.1 |
+
+**What this accuracy measures.** Pass@1 starts near 0.5% because the base model rarely writes `#### answer`, so
+part of the gain is learning that format. It is not all of it: scored by the last number in the output, which
+does not need the format, accuracy goes from 33% (reference) to 49% without KL (table below).
+
+### Offline metrics from the checkpoints (paper appendix D.5; added after the runs, descriptive)
+`fkl.py` -> `fkl.jsonl`, `fkl_table.py` -> `fkl_table.txt`. 200 test questions, temperature 1.0, float32,
+about 3.5 points standard error on accuracy. KL is per token against the reference. Values at step 150:
+
+| run | forward KL | reverse KL | entropy | strict acc. % | last-number acc. % |
+|---|---|---|---|---|---|
+| reference | 0.000 | 0.000 | 0.542 | 0.0 | 33.0 |
+| no KL | 0.573 | 0.306 | 0.119 | 49.0 | 49.0 |
+| K1 in reward, beta 0.05 | 0.054 | 0.047 | 0.400 | 43.0 | 45.0 |
+| K1 in loss, beta 0.05 | 0.693 | 0.356 | 0.107 | 46.5 | 46.5 |
+| K3 in reward, beta 0.05 | 1.509 | 0.438 | 0.044 | 33.5 | 34.5 |
+| K3 in loss, beta 0.05 | 0.042 | 0.056 | 0.310 | 44.5 | 44.5 |
+| K1 in reward, beta 0.1 | 0.012 | 0.013 | 0.623 | 20.0 | 30.5 |
+| K1 in loss, beta 0.1 | 0.604 | 0.338 | 0.090 | 50.5 | 51.5 |
+| K3 in reward, beta 0.1 | 1.875 | 0.436 | 0.038 | 32.0 | 32.0 |
+| K3 in loss, beta 0.1 | 0.016 | 0.023 | 0.500 | 31.5 | 34.5 |
+| K1 in reward, beta 0.3 | 0.003 | 0.003 | 0.536 | 3.0 | 30.5 |
+| K1 in loss, beta 0.3 | 2.701 | 2.688 | 1.849 | 0.0 | 1.5 |
+| K3 in reward, beta 0.3 | 1.132 | 3.781 | 0.568 | 0.0 | 2.0 |
+| K3 in loss, beta 0.3 | 0.003 | 0.002 | 0.564 | 5.0 | 29.0 |
+
+- At beta 0.05 and 0.1, K3 in reward ends farther from the reference than no KL at all (forward KL 1.5 to 1.9
+  against 0.57, reverse 0.44 against 0.31). It learns the format but its last-number accuracy stays at the
+  reference level. This is consistent with Part 1, where its expected penalty gradient near the reference
+  points away from the true one; one seed, so not a demonstration.
+- K1 in loss at beta 0.05 and 0.1 stays close to no KL, as expected for a term with zero expected gradient.
+- K1 in reward and K3 in loss stay 5 to 24 times closer (reverse KL) than no KL at beta 0.05 and 0.1, and over
+  100 times closer at 0.3.
+- K1 in reward against K3 in loss (the paper's open question): K3 in loss has lower forward KL at beta 0.05
+  (0.042 against 0.054) but not at 0.1 (0.016 against 0.012), and lower entropy at both. No consistent pattern.
+- The offline values differ from the training-time estimator (`summary_output.txt`) by up to about 2x
+  (different questions, sampler and precision); the ordering of the configurations is the same.
+
+Against the paper: K1-in-loss instability and K3-in-reward collapse appear (at beta 0.3 only). "K1 in reward
+beats K3 in loss" is not reproduced here (beta 0.1: 10.8 against 16.1).
+
+Registered predictions: 1 (no collapse for beta <= 0.1) held; 2 (K3-reward 0.3 collapses or unstable) held;
+3 (K1-loss unstable somewhere) missed under the judge's labels - it collapsed; 4 (K1-reward and K3-loss within
+3 points at beta 0.1) missed, 5.3 points. The collapse rule (F < half of step 0) is close to useless with a
+starting accuracy of 0.5%: K3-loss at beta 0.3 never learned and is labelled stable.
 
 Setup: verl ce195c95 in `verlai/verl:vllm024.dev2`, Qwen2.5-0.5B-Instruct, GSM8K, RLOO, one RTX 5070 Ti.
 ```
 # on the GPU host: inner.sh, run.sh, chain.sh in ~/work/kl-repro, verl cloned to ~/work/kl-repro/verl
 ./chain.sh                 # 13 runs, about 17 h
-python3 judge.py logs
+python3 extract.py         # console logs (logs_raw/, not committed) -> metric lines in logs/
+python3 judge.py logs      # -> judge_output.txt
+python3 summary.py         # -> summary_output.txt
+python3 fkl.py > fkl.jsonl # in the container, needs the checkpoints
+python3 fkl_table.py       # -> fkl_table.txt
 ```
 `run.sh` also starts a private GPU logger (`~/work/log_o.py`); remove those two lines to run elsewhere.
 
