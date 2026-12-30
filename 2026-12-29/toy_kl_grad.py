@@ -107,6 +107,23 @@ def main():
         g = exact(T, delta)[0]
         assert np.allclose(fd, g, rtol=1e-6), (fd, g)
 
+    # check 3: the identities stated in the note
+    for T, delta in [(5, 1.0), (11, 0.3), (14, 0.05)]:
+        theta = REF + delta * DIR
+        true, mean = exact(T, delta)
+        Y = enumerate_seqs(T)
+        lpA, pA, c = quantities(Y, theta)
+        pB = quantities(Y, REF)[1]
+        feat = np.stack([np.ones_like(c), c], axis=-1)             # d logit / d(a, b)
+        prob = np.exp(lpA.sum(1))
+        fwd = np.einsum("n,nt,ntj->j", prob, pA - pB, feat)        # grad KL(ref_t || pi_t), prefix held
+        logit_gap = (theta[0] - REF[0]) + (theta[1] - REF[1]) * c
+        rev = np.einsum("n,nt,ntj->j", prob, pA * (1 - pA) * logit_gap, feat)   # grad KL(pi_t || ref_t)
+        assert np.allclose(mean["k3-reward"] + mean["k3-loss"], true)
+        assert np.allclose(mean["k3-loss"], fwd)
+        assert np.allclose(mean["k2-loss"], rev)
+        assert np.allclose(mean["k1-reward"], true) and np.allclose(mean["k1-loss"], 0)
+
     res = {"ref": REF.tolist(), "dir": DIR.tolist(), "length": [], "delta": [], "offpolicy": []}
 
     # experiment A: sequence length (paper figure 1), delta = 1

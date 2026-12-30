@@ -711,7 +711,46 @@ def frow(name, tag, step=150):
     return f"<tr><td>{name}</td><td>{r['fkl_tok']:.3f}</td><td>{r['rkl_tok']:.3f}</td><td>{r['ent_tok']:.3f}</td><td>{100*r['acc']:.1f}</td><td>{100*r['acc_lastnum']:.1f}</td></tr>"
 off_rows = frow("reference", "reference", 0) + frow("no KL", "none_b0_s150") + "".join(
     frow(f"{n}, &beta;={b}", f"{c}_b{b}_s150") for b in ["0.05", "0.1", "0.3"] for c, n in NAMES)
-page29 = HEAD.format(title="KL estimators in RL fine-tuning (2026-12-29)", root="../") + f"""
+KATEX29 = r"""<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>.katex-display{overflow-x:auto;overflow-y:hidden;padding:.2em 0}</style>
+"""
+MATH29 = r"""<h2>The equations</h2>
+<p>A response \(y=y_{1:T}\) is sampled from the policy \(\pi_\theta\). The intended objective has a sequence-level reverse KL penalty:</p>
+\[\max_\theta\; \mathbb{E}_{y\sim\pi_\theta}\big[R(y)\big]-\beta\,\mathrm{KL}(\pi_\theta\,\|\,\pi_{\rm ref}),\qquad
+\nabla_\theta\mathrm{KL}=\mathbb{E}_{y\sim\pi_\theta}\Big[\Big(\sum_{t}-\log r_t\Big)\,\nabla_\theta\log\pi_\theta(y)\Big],\]
+<p>with the token ratio and the three per-token estimators</p>
+\[r_t=\frac{\pi_{\rm ref}(y_t\mid y_{\lt t})}{\pi_\theta(y_t\mid y_{\lt t})},\qquad
+k^{(1)}_t=-\log r_t,\qquad k^{(2)}_t=\tfrac12(\log r_t)^2,\qquad k^{(3)}_t=r_t-1-\log r_t .\]
+<p>An estimator can be used in two places (gradients of the penalty, on-policy, before multiplying by \(\beta\)):</p>
+\[\begin{aligned}g_{\rm reward}&=\mathbb{E}\Big[\Big(\sum_t k_t\Big)\nabla\log\pi_\theta(y)\Big]&&(k_t\ \text{held constant}),\\
+g_{\rm loss}&=\mathbb{E}\Big[\sum_t\nabla k_t\Big]&&(\text{sampling ignored}).\end{aligned}\]
+<p>Their sum is the gradient of the expected estimate, \(\nabla\,\mathbb{E}[\sum_t k_t]=g_{\rm loss}+g_{\rm reward}\), which equals \(\nabla\mathrm{KL}\) for the unbiased K1 and K3. Hence:</p>
+<p><b>K1.</b> \(\nabla k^{(1)}_t=\nabla\log\pi_t\) has mean zero, so</p>
+\[g^{(1)}_{\rm reward}=\nabla\mathrm{KL},\qquad g^{(1)}_{\rm loss}=0 .\]
+<p><b>K3.</b> \(\nabla k^{(3)}_t=(1-r_t)\,\nabla\log\pi_t\), so</p>
+\[\begin{aligned}g^{(3)}_{\rm loss}&=-\,\mathbb{E}\Big[\sum_t r_t\nabla\log\pi_t\Big]\\
+&=\sum_t\mathbb{E}_{y_{\lt t}\sim\pi_\theta}\Big[\nabla\,\mathrm{KL}\big(\pi_{\rm ref}(\cdot\mid y_{\lt t})\,\|\,\pi_\theta(\cdot\mid y_{\lt t})\big)\Big],\\
+g^{(3)}_{\rm reward}&=\nabla\mathrm{KL}-g^{(3)}_{\rm loss},\end{aligned}\]
+<p>where the prefix distribution is held fixed in \(g^{(3)}_{\rm loss}\). It is a <em>forward</em> KL gradient, which agrees with \(\nabla\mathrm{KL}\) to first order in
+\(\delta=\lVert\theta-\theta_{\rm ref}\rVert\). Therefore \(g^{(3)}_{\rm reward}=O(\delta^2)\) while \(\nabla\mathrm{KL}=O(\delta)\): near the reference K3 in reward barely restrains the policy.</p>
+<p><b>K2 in the loss</b> gives only the token-level part of the true gradient,</p>
+\[g^{(2)}_{\rm loss}=\sum_t\mathbb{E}_{y_{\lt t}}\big[\nabla\mathrm{KL}_t\big],\qquad
+\nabla\mathrm{KL}=\sum_t\mathbb{E}_{y_{\lt t}}\big[\nabla\mathrm{KL}_t\big]+\sum_t\mathbb{E}_{y_{\lt t}}\Big[\mathrm{KL}_t\sum_{s\lt t}\nabla\log\pi_s\Big],\]
+<p>where \(\mathrm{KL}_t\) is the reverse KL of the next token given \(y_{\lt t}\).</p>
+<p><b>Off-policy.</b> With \(y\sim\mu\), the sequence ratio \(\omega=\pi_\theta(y)/\mu(y)\) gives \(\mathbb{E}_\mu[\omega f(y)]=\mathbb{E}_{\pi_\theta}[f(y)]\) exactly; a product with token ratios \(\omega_t\) does not.</p>
+<p><b>In the verl runs</b> (RLOO, \(K=5\) samples per prompt), the placement changes where \(\beta\) enters:</p>
+\[\text{reward:}\quad s_i=R(y^i)-\beta\sum_t k_t(y^i),\qquad A_i=s_i-\frac{1}{K-1}\sum_{j\ne i}s_j,\]
+\[\text{loss:}\quad s_i=R(y^i),\qquad \mathcal{L}=\mathcal{L}_{\rm PPO}(A)+\frac{\beta}{N_{\rm tok}}\sum_{i,t}k_t(y^i).\]
+<p class="note">The identities for \(g_{\rm loss}\) and \(g_{\rm reward}\) are checked by enumeration in <code>toy_kl_grad.py</code>.</p>
+
+<h2>Toy model: exact gradient bias</h2>
+<p>Binary tokens with \(\pi_\theta(y_t{=}1\mid y_{\lt t})=\sigma\big(a+b\,c_{t-1}\big)\), \(c_{t-1}=\sum_{k\lt t}y_k\), and the same form with \((\tilde a,\tilde b)\) for the reference.
+The table gives \(\lVert g-\nabla\mathrm{KL}\rVert^2\) with \(\theta=(a,b)\).</p>
+"""
+page29 = HEAD.format(title="KL estimators in RL fine-tuning (2026-12-29)", root="../").replace("</head>", KATEX29 + "</head>") + f"""
 <p><a href="../">&larr; all notes</a></p>
 <h1>KL estimators in RL fine-tuning: a small reproduction</h1>
 <p class="meta">2026-12-29 &middot; LLM runs pre-registered &middot; one seed &middot; exploratory</p>
@@ -722,8 +761,8 @@ K1-in-loss and K3-in-reward collapsed at &beta;=0.3; the paper&rsquo;s advantage
 <p>Shah et al., &ldquo;A Comedy of Estimators&rdquo; (<a href="https://arxiv.org/abs/2512.21852">arXiv:2512.21852</a>), ask how the choice of KL estimator
 (<a href="http://joschu.net/blog/kl-approx.html">K1 or K3</a>) and its place (reward or loss) change the gradient and the training. Do the main effects appear at a much smaller scale?</p>
 
-<h2>Toy model: exact gradient bias</h2>
-<p>Bernoulli autoregressive model of section 3.3, all 2<sup>T</sup> sequences enumerated (T=20). The paper gives no parameter values; these are ours.</p>
+""" + MATH29 + f"""
+<p>All 2<sup>T</sup> sequences are enumerated (T=20). The paper gives no parameter values; these are ours.</p>
 <table><thead><tr><th>squared bias</th><th>K1</th><th>K2</th><th>K3</th></tr></thead><tbody>{toy_rows}</tbody></table>
 <p>Near the reference the expected K3-in-reward gradient is about zero relative to the true one, while the K3-in-loss gradient approaches it.
 How K3-in-loss compares with K1-in-loss depends on the parameters.</p>

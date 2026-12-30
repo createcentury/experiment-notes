@@ -3,6 +3,43 @@
 Paper: Shah et al., "A Comedy of Estimators: On KL Regularization in RL Training of LLMs" (v4).
 Estimators: Schulman, "Approximating KL Divergence" (http://joschu.net/blog/kl-approx.html).
 
+## Equations
+
+Token ratio $`r_t=\pi_{\rm ref}(y_t\mid y_{<t})/\pi_\theta(y_t\mid y_{<t})`$; per-token estimators
+
+```math
+k^{(1)}_t=-\log r_t,\qquad k^{(2)}_t=\tfrac12(\log r_t)^2,\qquad k^{(3)}_t=r_t-1-\log r_t
+```
+
+Target (gradient of the sequence-level reverse KL), and the two placements (on-policy):
+
+```math
+\nabla_\theta\mathrm{KL}(\pi_\theta\|\pi_{\rm ref})=\mathbb{E}_{y\sim\pi_\theta}\Big[\Big(\sum_t-\log r_t\Big)\nabla_\theta\log\pi_\theta(y)\Big]
+```
+
+```math
+g_{\rm reward}=\mathbb{E}\Big[\Big(\sum_t k_t\Big)\nabla\log\pi_\theta(y)\Big],\qquad g_{\rm loss}=\mathbb{E}\Big[\sum_t\nabla k_t\Big]
+```
+
+K1 and K3:
+
+```math
+g^{(1)}_{\rm reward}=\nabla\mathrm{KL},\qquad g^{(1)}_{\rm loss}=0
+```
+
+```math
+\begin{aligned}g^{(3)}_{\rm loss}&=-\mathbb{E}\Big[\sum_t r_t\nabla\log\pi_t\Big]\\&=\sum_t\mathbb{E}_{y_{<t}\sim\pi_\theta}\big[\nabla\mathrm{KL}(\pi_{\rm ref}(\cdot\mid y_{<t})\,\|\,\pi_\theta(\cdot\mid y_{<t}))\big],\\ g^{(3)}_{\rm reward}&=\nabla\mathrm{KL}-g^{(3)}_{\rm loss}\end{aligned}
+```
+
+(prefix distribution held fixed in $`g^{(3)}_{\rm loss}`$). The forward and reverse KL gradients agree to first order in
+$`\delta=\|\theta-\theta_{\rm ref}\|`$, so $`g^{(3)}_{\rm reward}=O(\delta^2)`$ while $`\nabla\mathrm{KL}=O(\delta)`$.
+
+K2 in the loss keeps only the first of the two terms of the true gradient:
+
+```math
+\nabla\mathrm{KL}=\underbrace{\sum_t\mathbb{E}_{y_{<t}}\big[\nabla\mathrm{KL}_t\big]}_{g^{(2)}_{\rm loss}}+\sum_t\mathbb{E}_{y_{<t}}\Big[\mathrm{KL}_t\sum_{s<t}\nabla\log\pi_s\Big]
+```
+
 ## Reproduction
 
 ### Part 1: gradient bias on the toy model (paper section 3.3) - done
