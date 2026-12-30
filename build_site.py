@@ -119,6 +119,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <ul class="entries">
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-26/">2026-12-26</a> &mdash; Replicating the frozen-policy part of HARP/FLUTE (best-of-N critic for driving) on Bench2Drive and Fail2Drive subsets, pre-registered</li>
+<li><a href="2026-12-29/">2026-12-29</a> &mdash; KL estimators in RL fine-tuning (arXiv:2512.21852): exact gradient bias on the toy model and 13 small verl runs</li>
 </ul>
 """ + FOOT
 
@@ -692,3 +693,66 @@ for d, t in TLDR.items():
     s, n = re.subn(r'(<p class="meta">.*?</p>)', lambda m: m.group(1) + f'\n<p class="tldr"><b>TL;DR.</b> {t}</p>', s, count=1, flags=re.S)
     assert n == 1, d
     open(f, "w").write(s)
+
+
+# 2026-12-29: KL estimators. Every number in the tables is read from 2026-12-29/.
+toy = json.load(open("2026-12-29/toy_results.json"))
+T20 = [r for r in toy["length"] if r["T"] == 20][0]["est"]
+NAMES = [("k1-reward", "K1 in reward"), ("k1-loss", "K1 in loss"), ("k3-reward", "K3 in reward"), ("k3-loss", "K3 in loss")]
+toy_rows = "".join(f"<tr><td>{p}</td>" + "".join(f"<td>{T20[f'{e}-{k}']['sq_bias']:.3g}</td>" for e in ["k1", "k2", "k3"]) + "</tr>"
+                   for k, p in [("reward", "in reward"), ("loss", "in loss")])
+J = {m.group(1): (float(m.group(2)), m.group(3)) for m in re.finditer(r"^(\S+)_s150\s+P0=\s*[0-9.]+ F=\s*([0-9.]+) max_drop=\s*[0-9.]+ (\w+)", open("2026-12-29/judge_output.txt").read(), re.M)}
+assert len(J) == 13
+cell = lambda t: f"{J[t][0]:.1f}" + (f" ({J[t][1]})" if J[t][1] != "stable" else "")
+run_rows = "".join(f"<tr><td>{n}</td>" + "".join(f"<td>{cell(f'{c}_b{b}')}</td>" for b in ["0.05", "0.1", "0.3"]) + "</tr>" for c, n in NAMES)
+F = {(r["tag"], r["step"]): r for r in (json.loads(l) for l in open("2026-12-29/fkl.jsonl") if l.startswith("{"))}
+def frow(name, tag, step=150):
+    r = F[(tag, step)]
+    return f"<tr><td>{name}</td><td>{r['fkl_tok']:.3f}</td><td>{r['rkl_tok']:.3f}</td><td>{r['ent_tok']:.3f}</td><td>{100*r['acc']:.1f}</td><td>{100*r['acc_lastnum']:.1f}</td></tr>"
+off_rows = frow("reference", "reference", 0) + frow("no KL", "none_b0_s150") + "".join(
+    frow(f"{n}, &beta;={b}", f"{c}_b{b}_s150") for b in ["0.05", "0.1", "0.3"] for c, n in NAMES)
+page29 = HEAD.format(title="KL estimators in RL fine-tuning (2026-12-29)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>KL estimators in RL fine-tuning: a small reproduction</h1>
+<p class="meta">2026-12-29 &middot; LLM runs pre-registered &middot; one seed &middot; exploratory</p>
+<p class="tldr"><b>TL;DR.</b> On the toy model, K1-in-reward is the only one of the paper&rsquo;s four configurations with an unbiased gradient. In 13 small verl runs,
+K1-in-loss and K3-in-reward collapsed at &beta;=0.3; the paper&rsquo;s advantage of K1-in-reward over K3-in-loss did not show.</p>
+
+<h2>Question</h2>
+<p>Shah et al., &ldquo;A Comedy of Estimators&rdquo; (<a href="https://arxiv.org/abs/2512.21852">arXiv:2512.21852</a>), ask how the choice of KL estimator
+(<a href="http://joschu.net/blog/kl-approx.html">K1 or K3</a>) and its place (reward or loss) change the gradient and the training. Do the main effects appear at a much smaller scale?</p>
+
+<h2>Toy model: exact gradient bias</h2>
+<p>Bernoulli autoregressive model of section 3.3, all 2<sup>T</sup> sequences enumerated (T=20). The paper gives no parameter values; these are ours.</p>
+<table><thead><tr><th>squared bias</th><th>K1</th><th>K2</th><th>K3</th></tr></thead><tbody>{toy_rows}</tbody></table>
+<p>Near the reference the expected K3-in-reward gradient is about zero relative to the true one, while the K3-in-loss gradient approaches it.
+How K3-in-loss compares with K1-in-loss depends on the parameters.</p>
+
+<h2>LLM runs</h2>
+<p>verl (RLOO), Qwen2.5-0.5B-Instruct on GSM8K, 64 prompts &times; 5 samples per step, one update per batch, lr 1e-6, 150 steps, one 16&nbsp;GB GPU.
+The paper uses 7B/8B models, MATH and 300 steps. Predictions and decision rules were committed before any real run.</p>
+<p>Final Pass@1 (%), mean of steps 130&ndash;150; without KL: {J['none_b0'][0]:.1f}.</p>
+<table><thead><tr><th>configuration</th><th>&beta;=0.05</th><th>&beta;=0.1</th><th>&beta;=0.3</th></tr></thead><tbody>{run_rows}</tbody></table>
+<p>Pass@1 starts near 0.5% because the base model rarely writes <code>#### answer</code>, so part of the gain is learning the format.</p>
+
+<h3>From the saved checkpoints (added after the runs)</h3>
+<p>200 test questions, temperature 1.0; KL and entropy per token. &ldquo;Last number&rdquo; scores the last number in the output, so it does not need the format.
+Standard error of one accuracy is about 3.5 points.</p>
+<table><thead><tr><th>run</th><th>forward KL</th><th>reverse KL</th><th>entropy</th><th>strict acc.</th><th>last-number acc.</th></tr></thead><tbody>{off_rows}</tbody></table>
+<ul>
+<li>At &beta;=0.05 and 0.1, K3-in-reward ends farther from the reference than no KL at all, and its last-number accuracy stays at the reference level.</li>
+<li>K1-in-loss at these &beta; stays close to no KL, as expected for a term with zero expected gradient.</li>
+<li>K1-in-reward against K3-in-loss: no consistent pattern in forward KL or entropy.</li>
+</ul>
+
+<h2>Predictions</h2>
+<p>Two held (no collapse for &beta;&le;0.1; K3-in-reward collapses or is unstable at 0.3). Two missed: K1-in-loss was predicted &ldquo;unstable&rdquo; and collapsed instead;
+K1-in-reward and K3-in-loss were predicted within 3 points at &beta;=0.1 and differed by {abs(J['k1-reward_b0.1'][0] - J['k3-loss_b0.1'][0]):.1f}.</p>
+
+<h2>What this does not show</h2>
+<p>One seed per condition; a small model on a small task for half as many steps. The collapse rule (below half of the step-0 accuracy) is nearly useless with a starting accuracy of 0.5%.
+It is not a test of the paper&rsquo;s results at their scale.</p>
+
+<p>Code, logs and reproduction steps: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-29">2026-12-29/</a>.</p>
+""" + FOOT
+open("2026-12-29/index.html", "w").write(page29)

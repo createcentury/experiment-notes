@@ -37,7 +37,7 @@ Checks in the script: the enumerated true gradient equals a finite difference of
 Monte Carlo means are within 5 standard errors of the enumeration.
 
 ### Part 2: LLM runs (paper section 4.1, scaled down) - done, one seed, exploratory
-Design, predictions and decision rules: `PREREG.md` (with three addenda on memory settings). Verdicts: `judge.py`.
+Design, predictions and decision rules: `PREREG.md` (with three addenda on memory settings and the validation key). Verdicts: `judge.py`.
 All 13 runs finished. Final Pass@1 (mean of steps 130, 140, 150; %), from `judge_output.txt`; beta = 0 gives 48.0:
 
 | | beta 0.05 | beta 0.1 | beta 0.3 |
@@ -74,15 +74,21 @@ about 3.5 points standard error on accuracy. KL is per token against the referen
 
 - At beta 0.05 and 0.1, K3 in reward ends farther from the reference than no KL at all (forward KL 1.5 to 1.9
   against 0.57, reverse 0.44 against 0.31). It learns the format but its last-number accuracy stays at the
-  reference level. This is consistent with Part 1, where its expected penalty gradient near the reference
-  points away from the true one; one seed, so not a demonstration.
+  reference level. In Part 1 its expected penalty gradient is about zero near the reference, so it barely
+  restrains; with our toy parameters the small remainder even points away from the true gradient, but that
+  direction depends on the parameters. One seed, so not a demonstration. The training-time estimator puts
+  this configuration slightly below K1 in loss (0.21 against 0.23), not above it.
 - K1 in loss at beta 0.05 and 0.1 stays close to no KL, as expected for a term with zero expected gradient.
 - K1 in reward and K3 in loss stay 5 to 24 times closer (reverse KL) than no KL at beta 0.05 and 0.1, and over
   100 times closer at 0.3.
 - K1 in reward against K3 in loss (the paper's open question): K3 in loss has lower forward KL at beta 0.05
   (0.042 against 0.054) but not at 0.1 (0.016 against 0.012), and lower entropy at both. No consistent pattern.
-- The offline values differ from the training-time estimator (`summary_output.txt`) by up to about 2x
-  (different questions, sampler and precision); the ordering of the configurations is the same.
+- The offline values are 1.5 to 2.6 times the training-time estimator (`summary_output.txt`; different
+  questions, sampler and precision). K1 in reward < K3 in loss < the other two in both; K3 in reward and
+  K1 in loss swap places.
+
+Scale: 0.5B instead of 7B/8B, GSM8K instead of MATH, 64 instead of 256 prompts per step, 512 instead of 1024
+tokens, 150 instead of 300 steps.
 
 Against the paper: K1-in-loss instability and K3-in-reward collapse appear (at beta 0.3 only). "K1 in reward
 beats K3 in loss" is not reproduced here (beta 0.1: 10.8 against 16.1).

@@ -7,6 +7,7 @@ Each dated directory has its code (`code/` or alongside the page) and a README s
 
 | note | code | re-run for this check |
 |---|---|---|
+| 2026-12-29 KL estimators (toy + verl) | `2026-12-29/` | toy, judge and tables re-run on a clean clone (2026-12-30, identical); LLM runs not re-run |
 | 2026-12-22 GAE / PPO clip (CartPole) | `2026-12-22/` | yes, on another machine: 40/40 runs and both judge outputs identical |
 | 2026-12-20 buzzer quiz x RLVR | `2026-12-20/code/` | partly: 41 unit tests pass, dataset rows identical; GRPO and eval runs need a GPU, not re-run |
 | 2026-12-19 verl PPO vs GRPO | `2026-12-19/code/` | no (needs a GPU); launch scripts are the originals |

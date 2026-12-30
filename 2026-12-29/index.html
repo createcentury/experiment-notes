@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KL estimators in RL fine-tuning (2026-12-29)</title>
+<link rel="stylesheet" href="../style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
+<main>
+
+<p><a href="../">&larr; all notes</a></p>
+<h1>KL estimators in RL fine-tuning: a small reproduction</h1>
+<p class="meta">2026-12-29 &middot; LLM runs pre-registered &middot; one seed &middot; exploratory</p>
+<p class="tldr"><b>TL;DR.</b> On the toy model, K1-in-reward is the only one of the paper&rsquo;s four configurations with an unbiased gradient. In 13 small verl runs,
+K1-in-loss and K3-in-reward collapsed at &beta;=0.3; the paper&rsquo;s advantage of K1-in-reward over K3-in-loss did not show.</p>
+
+<h2>Question</h2>
+<p>Shah et al., &ldquo;A Comedy of Estimators&rdquo; (<a href="https://arxiv.org/abs/2512.21852">arXiv:2512.21852</a>), ask how the choice of KL estimator
+(<a href="http://joschu.net/blog/kl-approx.html">K1 or K3</a>) and its place (reward or loss) change the gradient and the training. Do the main effects appear at a much smaller scale?</p>
+
+<h2>Toy model: exact gradient bias</h2>
+<p>Bernoulli autoregressive model of section 3.3, all 2<sup>T</sup> sequences enumerated (T=20). The paper gives no parameter values; these are ours.</p>
+<table><thead><tr><th>squared bias</th><th>K1</th><th>K2</th><th>K3</th></tr></thead><tbody><tr><td>in reward</td><td>0</td><td>39.3</td><td>40.5</td></tr><tr><td>in loss</td><td>29.8</td><td>0.121</td><td>0.829</td></tr></tbody></table>
+<p>Near the reference the expected K3-in-reward gradient is about zero relative to the true one, while the K3-in-loss gradient approaches it.
+How K3-in-loss compares with K1-in-loss depends on the parameters.</p>
+
+<h2>LLM runs</h2>
+<p>verl (RLOO), Qwen2.5-0.5B-Instruct on GSM8K, 64 prompts &times; 5 samples per step, one update per batch, lr 1e-6, 150 steps, one 16&nbsp;GB GPU.
+The paper uses 7B/8B models, MATH and 300 steps. Predictions and decision rules were committed before any real run.</p>
+<p>Final Pass@1 (%), mean of steps 130&ndash;150; without KL: 48.0.</p>
+<table><thead><tr><th>configuration</th><th>&beta;=0.05</th><th>&beta;=0.1</th><th>&beta;=0.3</th></tr></thead><tbody><tr><td>K1 in reward</td><td>34.2</td><td>10.8</td><td>2.2</td></tr><tr><td>K1 in loss</td><td>49.0</td><td>50.4</td><td>0.0 (collapse)</td></tr><tr><td>K3 in reward</td><td>41.7 (unstable)</td><td>39.7</td><td>0.0 (collapse)</td></tr><tr><td>K3 in loss</td><td>36.0</td><td>16.1</td><td>2.1</td></tr></tbody></table>
+<p>Pass@1 starts near 0.5% because the base model rarely writes <code>#### answer</code>, so part of the gain is learning the format.</p>
+
+<h3>From the saved checkpoints (added after the runs)</h3>
+<p>200 test questions, temperature 1.0; KL and entropy per token. &ldquo;Last number&rdquo; scores the last number in the output, so it does not need the format.
+Standard error of one accuracy is about 3.5 points.</p>
+<table><thead><tr><th>run</th><th>forward KL</th><th>reverse KL</th><th>entropy</th><th>strict acc.</th><th>last-number acc.</th></tr></thead><tbody><tr><td>reference</td><td>0.000</td><td>0.000</td><td>0.542</td><td>0.0</td><td>33.0</td></tr><tr><td>no KL</td><td>0.573</td><td>0.306</td><td>0.119</td><td>49.0</td><td>49.0</td></tr><tr><td>K1 in reward, &beta;=0.05</td><td>0.054</td><td>0.047</td><td>0.400</td><td>43.0</td><td>45.0</td></tr><tr><td>K1 in loss, &beta;=0.05</td><td>0.693</td><td>0.356</td><td>0.107</td><td>46.5</td><td>46.5</td></tr><tr><td>K3 in reward, &beta;=0.05</td><td>1.509</td><td>0.438</td><td>0.044</td><td>33.5</td><td>34.5</td></tr><tr><td>K3 in loss, &beta;=0.05</td><td>0.042</td><td>0.056</td><td>0.310</td><td>44.5</td><td>44.5</td></tr><tr><td>K1 in reward, &beta;=0.1</td><td>0.012</td><td>0.013</td><td>0.623</td><td>20.0</td><td>30.5</td></tr><tr><td>K1 in loss, &beta;=0.1</td><td>0.604</td><td>0.338</td><td>0.090</td><td>50.5</td><td>51.5</td></tr><tr><td>K3 in reward, &beta;=0.1</td><td>1.875</td><td>0.436</td><td>0.038</td><td>32.0</td><td>32.0</td></tr><tr><td>K3 in loss, &beta;=0.1</td><td>0.016</td><td>0.023</td><td>0.500</td><td>31.5</td><td>34.5</td></tr><tr><td>K1 in reward, &beta;=0.3</td><td>0.003</td><td>0.003</td><td>0.536</td><td>3.0</td><td>30.5</td></tr><tr><td>K1 in loss, &beta;=0.3</td><td>2.701</td><td>2.688</td><td>1.849</td><td>0.0</td><td>1.5</td></tr><tr><td>K3 in reward, &beta;=0.3</td><td>1.132</td><td>3.781</td><td>0.568</td><td>0.0</td><td>2.0</td></tr><tr><td>K3 in loss, &beta;=0.3</td><td>0.003</td><td>0.002</td><td>0.564</td><td>5.0</td><td>29.0</td></tr></tbody></table>
+<ul>
+<li>At &beta;=0.05 and 0.1, K3-in-reward ends farther from the reference than no KL at all, and its last-number accuracy stays at the reference level.</li>
+<li>K1-in-loss at these &beta; stays close to no KL, as expected for a term with zero expected gradient.</li>
+<li>K1-in-reward against K3-in-loss: no consistent pattern in forward KL or entropy.</li>
+</ul>
+
+<h2>Predictions</h2>
+<p>Two held (no collapse for &beta;&le;0.1; K3-in-reward collapses or is unstable at 0.3). Two missed: K1-in-loss was predicted &ldquo;unstable&rdquo; and collapsed instead;
+K1-in-reward and K3-in-loss were predicted within 3 points at &beta;=0.1 and differed by 5.3.</p>
+
+<h2>What this does not show</h2>
+<p>One seed per condition; a small model on a small task for half as many steps. The collapse rule (below half of the step-0 accuracy) is nearly useless with a starting accuracy of 0.5%.
+It is not a test of the paper&rsquo;s results at their scale.</p>
+
+<p>Code, logs and reproduction steps: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-29">2026-12-29/</a>.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>
