@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>GAE and the PPO clip on CartPole (2026-12-22)</title>
 <link rel="stylesheet" href="../style.css"></head><body>
-<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
 <main>
 
 <p><a href="../">&larr; all notes</a></p>
@@ -20,7 +20,7 @@ surrogate that limits how far the policy moves on one batch. What does each of t
 <p>CartPole-v1, 2048 environment steps per iteration, 100 iterations, 8 update epochs on each batch (deliberately many, to stress the variants without a clip),
 Adam with learning rate 3e-4, separate 64-64 tanh networks for policy and critic, &gamma;=0.99, GAE &lambda;=0.95, clip &epsilon;=0.2. Nothing was tuned.
 Metric: training-episode return averaged over the last 10 iterations. The hypotheses, thresholds and the collapse definition were written down and committed
-before any run (<a href="PREREG.md">PREREG.md</a>); the scoring script was run once (<a href="results/judge_output.txt">output</a>).</p>
+before any run (<code>PREREG.md</code>); the scoring script was run once (<code>results/judge_output.txt</code>).</p>
 <ul>
 <li><b>A: REINFORCE.</b> Normalised Monte Carlo return as advantage, no critic, no clip.</li>
 <li><b>B: + GAE.</b> Learned critic and GAE advantage, still no clip.</li>
@@ -76,7 +76,7 @@ The count depends on this definition. Returns are training returns of the stocha
 <h2>Appendix: B&prime;, critic with a 1-step TD advantage (post hoc)</h2>
 <p>Added after the main results were seen, as a follow-up: is it the critic or the multi-step GAE that matters? B&prime; is B with &lambda;=0, so the advantage is the
 1-step TD residual. Nothing else changes (same seeds, 8 epochs, no clip). The predictions were committed before the B&prime; runs
-(<a href="PREREG_addendum.md">PREREG_addendum.md</a>) and scored once by <a href="judge_addendum.py">judge_addendum.py</a>.</p>
+(<code>PREREG_addendum.md</code>) and scored once by <code>judge_addendum.py</code>.</p>
 <table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
 <tbody>
 <tr><td>B: + GAE (&lambda;=0.95)</td><td>469</td><td>429</td><td>95</td><td>0.541</td><td>197</td></tr>
@@ -97,8 +97,7 @@ design cannot separate from the advantage type.</p>
 </tbody></table>
 
 <h2>Files</h2>
-<p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22/results">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">everything for this note</a>. Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
 assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
 <code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>

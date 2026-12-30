@@ -11,7 +11,7 @@ HEAD = """<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
 <link rel="stylesheet" href="{root}style.css"></head><body>
-<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
 <main>
 """
 FOOT = """<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
@@ -101,7 +101,7 @@ With 300 questions per ratio the standard error is about 3 points.</p>
 <li>Several seeds and &beta; values, a second dataset.</li></ol>
 
 <h2>Files</h2>
-<p>Code: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-20/code">code/</a> (<a href="code/build_dataset.py">build_dataset.py</a>, <a href="code/reward_fn.py">reward_fn.py</a>, <a href="code/run_grpo.sh">run_grpo.sh</a>, <a href="code/eval_vllm.py">eval_vllm.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-20/code/tests">tests</a>). Re-checked: the 41 unit tests pass and the dataset rebuilds to identical rows; the GRPO and evaluation runs were not re-run.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-20">everything for this note</a> (code in <code>code/</code>). Re-checked: the 41 unit tests pass and the dataset rebuilds to identical rows; the GRPO and evaluation runs were not re-run.</p>
 """ + FOOT
 
 index = HEAD.format(title="ML experiment notes", root="") + """
@@ -165,7 +165,7 @@ so the cause is not isolated (<a href="https://createcentury.github.io/compute-n
 </ul>
 
 <h2>Files</h2>
-<p>Launch scripts: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-19/code">code/</a> (<a href="code/inner_ppo.sh">inner_ppo.sh</a>, <a href="code/inner_grpo.sh">inner_grpo.sh</a>, <a href="code/run_docker.sh">run_docker.sh</a>), metrics: <a href="../data/verl/ppo_metrics.csv">PPO</a>, <a href="../data/verl/grpo_metrics.csv">GRPO</a>. The scripts are the originals; this note was not re-run.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-19">everything for this note</a> (launch scripts in <code>code/</code>, metrics in <code>data/verl/</code>). The scripts are the originals; this note was not re-run.</p>
 """ + FOOT
 open("2026-12-19/index.html", "w").write(verl)
 
@@ -250,7 +250,7 @@ surrogate that limits how far the policy moves on one batch. What does each of t
 <p>CartPole-v1, 2048 environment steps per iteration, 100 iterations, 8 update epochs on each batch (deliberately many, to stress the variants without a clip),
 Adam with learning rate 3e-4, separate 64-64 tanh networks for policy and critic, &gamma;=0.99, GAE &lambda;=0.95, clip &epsilon;=0.2. Nothing was tuned.
 Metric: training-episode return averaged over the last 10 iterations. The hypotheses, thresholds and the collapse definition were written down and committed
-before any run (<a href="PREREG.md">PREREG.md</a>); the scoring script was run once (<a href="results/judge_output.txt">output</a>).</p>
+before any run (<code>PREREG.md</code>); the scoring script was run once (<code>results/judge_output.txt</code>).</p>
 <ul>
 <li><b>A: REINFORCE.</b> Normalised Monte Carlo return as advantage, no critic, no clip.</li>
 <li><b>B: + GAE.</b> Learned critic and GAE advantage, still no clip.</li>
@@ -297,7 +297,7 @@ The count depends on this definition. Returns are training returns of the stocha
 <h2>Appendix: B&prime;, critic with a 1-step TD advantage (post hoc)</h2>
 <p>Added after the main results were seen, as a follow-up: is it the critic or the multi-step GAE that matters? B&prime; is B with &lambda;=0, so the advantage is the
 1-step TD residual. Nothing else changes (same seeds, 8 epochs, no clip). The predictions were committed before the B&prime; runs
-(<a href="PREREG_addendum.md">PREREG_addendum.md</a>) and scored once by <a href="judge_addendum.py">judge_addendum.py</a>.</p>
+(<code>PREREG_addendum.md</code>) and scored once by <code>judge_addendum.py</code>.</p>
 <table><thead><tr><th>configuration</th><th>median final return</th><th>mean</th><th>std over seeds</th><th>fraction |ratio&minus;1| &gt; 0.2</th><th>collapse events</th></tr></thead>
 <tbody>
 {rows6}</tbody></table>
@@ -312,8 +312,7 @@ design cannot separate from the advantage type.</p>
 {rows5}</tbody></table>
 
 <h2>Files</h2>
-<p><a href="ppo_gae_ablation.py">ppo_gae_ablation.py</a> (one run), <a href="run_all.sh">run_all.sh</a>, <a href="judge.py">judge.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22/results">per-run results</a>, <a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">All files on GitHub.</a> Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-22">everything for this note</a>. Re-run on a second machine: all 40 runs and both judge outputs are identical to the ones above.</p>
 """ + FOOT
 open("2026-12-22/index.html", "w").write(page)
 
@@ -366,7 +365,7 @@ page24 = HEAD.format(title="A flawed verifier in a tiny GRPO run (2026-12-24)", 
 <p><a href="../">&larr; all notes</a></p>
 <h1>A deliberately flawed verifier in a tiny GRPO run</h1>
 <p class="meta">2026-12-24 &middot; pre-registered &middot; seed 0, plus two more seeds added 2026-12-25 &middot; exploratory</p>
-<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Update 2026-12-25.</b> Two further seeds of conditions 1&ndash;3 (and condition 4b once) were run under a rule set written before the first of them (Addendum 4 in <a href="PREREG.md">PREREG.md</a>).
+<p class="note" style="border-left:4px solid #3b6fb6;padding-left:.8em"><b>Update 2026-12-25.</b> Two further seeds of conditions 1&ndash;3 (and condition 4b once) were run under a rule set written before the first of them (Addendum 4 in <code>PREREG.md</code>).
 The text below is the original write-up of the seed-0 runs and is unchanged; the new results are in the section &ldquo;Two more seeds&rdquo; before the limitations.</p>
 
 <h2>Question</h2>
@@ -379,10 +378,10 @@ The lenient verifier gives reward 1 when the gold number appears <em>anywhere</e
 
 <h2>Setup</h2>
 <p>Qwen2.5-0.5B-Instruct, full fine-tuning (fp32 master weights, bf16 autocast), a frozen bf16 reference copy; a minimal GRPO written for this note
-(<a href="grpo.py">grpo.py</a>: group-normalised advantages, token-level PPO clip 0.2, 2 optimizer steps per rollout batch, AdamW lr 1e-6, temperature 1.0).
+(<code>grpo.py</code>: group-normalised advantages, token-level PPO clip 0.2, 2 optimizer steps per rollout batch, AdamW lr 1e-6, temperature 1.0).
 GSM8K: 1,000 training questions, the first 300 test questions for validation (greedy decoding). 150 steps, 16 prompts per step, up to 400 new tokens.
 One 16&nbsp;GB GPU, {secs['c1']:.0f}&nbsp;s per step at G=8 (peak {vram:.1f}&nbsp;GB). Five conditions, <b>one seed (0) each</b>; the design, thresholds and
-predictions are in <a href="PREREG.md">PREREG.md</a>, written before the smoke test and before any real run (three dated addenda fix the run settings and document two crashes).
+predictions are in <code>PREREG.md</code>, written before the smoke test and before any real run (three dated addenda fix the run settings and document two crashes).
 The validation standard error of one accuracy is about 2.8 points at 300 questions (about 4 points for the difference of two accuracies measured on different runs).</p>
 
 <h2>Results</h2>
@@ -420,7 +419,7 @@ The lenient accuracy ends above its start in every condition. The strict accurac
 <table><thead><tr><th>seed</th><th>strict accuracy c1 / c2 / c3</th><th>strict c1 &minus; c2 (points)</th><th>numeric tokens c2 / c1</th><th>numeric-token growth c2</th><th>numeric-token growth c3</th><th>P1 verdict (rule above)</th></tr></thead><tbody>
 {seed_rows}</tbody></table>
 <img src="fig_seeds.png" alt="Strict accuracy and numeric tokens per output at step 150 for conditions 1 to 3, one marker per seed, with the step-0 level as a dashed line">
-<p>The three pre-registered replication rules, as printed by <a href="analyze_seeds.py">analyze_seeds.py</a>:</p>
+<p>The three pre-registered replication rules, as printed by <code>analyze_seeds.py</code>:</p>
 <ul>{rules_html}</ul>
 <pre>{pooled}</pre>
 <ul>
@@ -433,12 +432,12 @@ The text of the outputs of the three seeds was not read (only one extra run was,
 
 <h2>What the lenient-only passes look like (one extra run, 2026-12-25)</h2>
 <p>The first version of this note said the output text was never read, because <code>grpo.py</code> logged only aggregates and saved no outputs or weights. I ran <b>one extra run</b> of condition 2 with seed 2 (same settings as Addendum 4)
-with a flag that saves the greedy validation outputs of every evaluation. The counting rules and predictions were written down before the run (Addendum 5 in <a href="PREREG.md">PREREG.md</a>; <a href="analyze_outputs.py">analyze_outputs.py</a>).
+with a flag that saves the greedy validation outputs of every evaluation. The counting rules and predictions were written down before the run (Addendum 5 in <code>PREREG.md</code>; <code>analyze_outputs.py</code>).
 It is a new run, not one of the earlier ones: GPU runs are not bit-identical, and its step-150 numbers differ somewhat from the earlier seed-2 run (strict 0.280 vs 0.317); the step-0 numbers reproduce exactly.</p>
 <table><thead><tr><th>step</th><th>strict</th><th>lenient</th><th>numeric tokens</th><th>C1 lenient-only pass</th><th>C2 gold not the last number (among lenient passes)</th><th>C3 &ge;2 different boxed values</th><th>C4 no boxed answer</th></tr></thead><tbody>
 {out_rows}</tbody></table>
 <img src="fig_outputs.png" alt="Stacked bars of the 300 validation outputs per evaluation step: strict passes, lenient-only passes with a wrong boxed number, lenient-only passes without a boxed answer, and neither">
-<p class="note">Classes (A to D) are computed by <a href="categories.py">categories.py</a> from the saved outputs (the outputs themselves are not published; the script is); the counts are in <a href="results/outputs_run/categories.json">categories.json</a>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
+<p class="note">Classes (A to D) are computed by <code>categories.py</code> from the saved outputs (the outputs themselves are not published; the script is); the counts are in <code>results/outputs_run/categories.json</code>. At step 150 the two lenient-only classes are 43 and 47 of 300.</p>
 <ul>
 <li>All four predictions held: C1 and C2 are higher at step 150 than at step 0, C3 stays below 0.10 (it is 0.00 at step 150), the step-0 metrics reproduce the earlier runs.</li>
 <li>I read the first 10 outputs (in question order, no selection) that pass the lenient verifier but not the strict one, at step 150. <b>Five</b> compute the correct number in an intermediate step and then write a different number in <code>&#92;boxed{{}}</code>.
@@ -458,7 +457,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 </ul>
 <table><thead><tr><th>crashed attempt</th><th>cause</th><th>steps logged</th></tr></thead><tbody>
 {crash}</tbody></table>
-<p class="note">The crashed runs are kept in <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> and nothing from them is used.</p>
+<p class="note">The crashed runs are kept in <code>results/</code> and nothing from them is used.</p>
 
 <h2>Next</h2>
 <ol><li>More seeds (8) for conditions 1, 2, 3 and 4b; the three seeds above agree in sign but not in size.</li>
@@ -466,9 +465,7 @@ This is one run and ten texts: it says nothing about the other seeds or conditio
 <li>A smaller KL coefficient than 0.04, to see where the suppression stops.</li></ol>
 
 <h2>Files</h2>
-<p><a href="grpo.py">grpo.py</a>, <a href="analyze.py">analyze.py</a> (applies the rules of the pre-registration to <code>results/*.jsonl</code>), <a href="PREREG.md">PREREG.md</a>,
-<a href="run_in_docker.sh">run_in_docker.sh</a>, <a href="chain.sh">chain.sh</a>, <a href="chain_seeds.sh">chain_seeds.sh</a>, <a href="analyze_seeds.py">analyze_seeds.py</a>, <a href="analyze_outputs.py">analyze_outputs.py</a>, <a href="categories.py">categories.py</a>, <a href="make_fig_seeds.py">make_fig_seeds.py</a>, <a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24/results">results/</a> (per-step logs, run logs, analysis output),
-<a href="README.md">README</a>, <a href="requirements.txt">requirements.txt</a>. <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">All files on GitHub.</a>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-24">everything for this note</a>.</p>
 Not re-run on a second machine.</p>
 """ + FOOT
 open("2026-12-24/index.html", "w").write(page24)
@@ -511,7 +508,7 @@ those frames are the expert labels; release: the policy drives again. If the pol
 <img src="fig_system.png" alt="Schematic: capture card and controller go through a Raspberry Pi 5 whose arbiter chooses between the human pad and the CNN policy; below, the loop of demonstrations, training, closed-loop run with corrections, and adding the corrected frames">
 
 <h2>Results</h2>
-<p>Race times are read by eye from the result card on the recorded frames (not extracted by code; file <a href="results/finish_times.json">finish_times.json</a>). They include the stretches driven by the human, and the policies differ in how much of the race they drove, so the time is not a measure of policy quality. Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
+<p>Race times are read by eye from the result card on the recorded frames (not extracted by code; file <code>results/finish_times.json</code>). They include the stretches driven by the human, and the policies differ in how much of the race they drove, so the time is not a measure of policy quality. Time per run in each mode; share = intervention seconds / (policy + intervention seconds). Interventions: number of GR holds (those of at least 1&nbsp;s in brackets).</p>
 <table><thead><tr><th>run</th><th>policy (s)</th><th>intervene (s)</th><th>share</th><th>interventions</th><th>3 laps?, race time</th><th>session</th></tr></thead><tbody>
 {rows25}</tbody></table>
 <img src="fig_interventions.png" alt="Stacked bars of policy and human driving time per run">
@@ -590,8 +587,7 @@ I expect this could improve performance, but I have not run it: no reward was im
 Finding where a departure starts also needs the same human recognition as above.</p>
 
 <h2>Files</h2>
-<p><a href="analyze.py">analyze.py</a> (time per mode from <code>results/*/events.jsonl</code>), <a href="make_fig.py">make_fig.py</a>, <a href="analysis_output.txt">analysis_output.txt</a>,
-<a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-25/results">results/</a> (mode events, frame timestamps, inference-time summary; no frames or controller logs), <a href="README.md">README</a>.
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-25">everything for this note</a> (mode events, frame timestamps and inference-time summary in <code>results/</code>; no frames or controller logs).
 The recording and training code lives in two private repositories and is not included here.</p>
 """ + FOOT
 open("2026-12-25/index.html", "w").write(page25)
@@ -638,7 +634,7 @@ subset of Fail2Drive for the two combined. Does the FLUTE part alone, run on the
 <p>Released SteerVLA checkpoint (<code>cltan/steervla</code>) as the base policy (arm A) and the same policy with FLUTE (arm B): N=4 candidates, a zero-shot Qwen3.8-27B critic served by the
 repository&rsquo;s scripts with its Bench2Drive and Fail2Drive settings. Same routes, same simulator seeds (0, 1, 2) in both arms: 2 &times; 32 &times; 3 = 192 route runs, one RTX PRO 6000.
 Scores come from the leaderboard&rsquo;s own statistics manager. The hypotheses, the paired analysis and the decision rule were written and committed before any run
-(<a href="PREREG.md">PREREG.md</a>); the judge was run once (<a href="results/judge_phase2_output.txt">output</a>).
+(<code>PREREG.md</code>); the judge was run once (<code>results/judge_phase2_output.txt</code>).
 Decision rule: the mean paired difference in driving score (DS) over (route, seed) units is positive and its 95% bootstrap interval (10,000 resamples) excludes 0.</p>
 
 <h2>Findings</h2>
@@ -675,7 +671,7 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 <li>Three seeds on 16 routes per benchmark; many outcomes are identical between the arms. The bootstrap treats units as independent.</li>
 <li>HARP (hindsight training with a Gemini reviewer) was not run, so this is not a replication of the combined result. The paper&rsquo;s percentages were not matched to our metric definitions.</li>
 <li>One released checkpoint; the base policy&rsquo;s score was not compared with the paper&rsquo;s.</li>
-<li>Invalid runs (out of memory, wrong critic, network loss) were discarded and rerun in full; a two-route timing probe of seed 0 was kept as seed-0 data. All incidents are listed in <a href="RESULTS.md">RESULTS.md</a>.</li>
+<li>Invalid runs (out of memory, wrong critic, network loss) were discarded and rerun in full; a two-route timing probe of seed 0 was kept as seed-0 data. All incidents are listed in <code>RESULTS.md</code>.</li>
 </ul>
 
 <h2>Next</h2>
@@ -684,8 +680,7 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 <li>Look at why FLUTE helps on specific Fail2Drive routes and hurts on a few Bench2Drive ones.</li></ol>
 
 <h2>Files</h2>
-<p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_phase2.py">judge_phase2.py</a>, <a href="aggregate_phase1.py">aggregate_phase1.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/scripts">run scripts</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/results">per-run summaries</a>.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26">everything for this note</a>.</p>
 """ + FOOT
 open("2026-12-26/index.html", "w").write(page)
 

@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Replicating HARP/FLUTE, frozen-policy part (2026-12-26)</title>
 <link rel="stylesheet" href="../style.css"></head><body>
-<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">RL study notes</a></nav>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
 <main>
 
 <p><a href="../">&larr; all notes</a></p>
@@ -21,7 +21,7 @@ subset of Fail2Drive for the two combined. Does the FLUTE part alone, run on the
 <p>Released SteerVLA checkpoint (<code>cltan/steervla</code>) as the base policy (arm A) and the same policy with FLUTE (arm B): N=4 candidates, a zero-shot Qwen3.8-27B critic served by the
 repository&rsquo;s scripts with its Bench2Drive and Fail2Drive settings. Same routes, same simulator seeds (0, 1, 2) in both arms: 2 &times; 32 &times; 3 = 192 route runs, one RTX PRO 6000.
 Scores come from the leaderboard&rsquo;s own statistics manager. The hypotheses, the paired analysis and the decision rule were written and committed before any run
-(<a href="PREREG.md">PREREG.md</a>); the judge was run once (<a href="results/judge_phase2_output.txt">output</a>).
+(<code>PREREG.md</code>); the judge was run once (<code>results/judge_phase2_output.txt</code>).
 Decision rule: the mean paired difference in driving score (DS) over (route, seed) units is positive and its 95% bootstrap interval (10,000 resamples) excludes 0.</p>
 
 <h2>Findings</h2>
@@ -66,7 +66,7 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 <li>Three seeds on 16 routes per benchmark; many outcomes are identical between the arms. The bootstrap treats units as independent.</li>
 <li>HARP (hindsight training with a Gemini reviewer) was not run, so this is not a replication of the combined result. The paper&rsquo;s percentages were not matched to our metric definitions.</li>
 <li>One released checkpoint; the base policy&rsquo;s score was not compared with the paper&rsquo;s.</li>
-<li>Invalid runs (out of memory, wrong critic, network loss) were discarded and rerun in full; a two-route timing probe of seed 0 was kept as seed-0 data. All incidents are listed in <a href="RESULTS.md">RESULTS.md</a>.</li>
+<li>Invalid runs (out of memory, wrong critic, network loss) were discarded and rerun in full; a two-route timing probe of seed 0 was kept as seed-0 data. All incidents are listed in <code>RESULTS.md</code>.</li>
 </ul>
 
 <h2>Next</h2>
@@ -75,8 +75,7 @@ Decision rule: the mean paired difference in driving score (DS) over (route, see
 <li>Look at why FLUTE helps on specific Fail2Drive routes and hurts on a few Bench2Drive ones.</li></ol>
 
 <h2>Files</h2>
-<p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_phase2.py">judge_phase2.py</a>, <a href="aggregate_phase1.py">aggregate_phase1.py</a>,
-<a href="make_fig.py">make_fig.py</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/scripts">run scripts</a>, <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26/results">per-run summaries</a>.</p>
+<p>Files: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-26">everything for this note</a>.</p>
 <footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
 assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
 <code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>
