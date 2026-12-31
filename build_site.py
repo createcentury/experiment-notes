@@ -119,6 +119,7 @@ index = HEAD.format(title="ML experiment notes", root="") + """
 <ul class="entries">
 <li><a href="2026-12-19/">2026-12-19</a> &mdash; verl quickstart: PPO vs GRPO on GSM8K (one GPU, Qwen2.5-0.5B-Instruct)</li>
 <li><a href="2026-12-26/">2026-12-26</a> &mdash; Replicating the frozen-policy part of HARP/FLUTE (best-of-N critic for driving) on Bench2Drive and Fail2Drive subsets, pre-registered</li>
+<li><a href="2027-01-01/">2027-01-01</a> &mdash; Value Forcing against three earlier value-learning methods on one OGBench task: pre-registered, 4 seeds, two data budgets</li>
 <li><a href="2026-12-29/">2026-12-29</a> &mdash; KL estimators in RL fine-tuning (arXiv:2512.21852): exact gradient bias on the toy model and 13 small verl runs</li>
 </ul>
 """ + FOOT
@@ -795,3 +796,91 @@ It is not a test of the paper&rsquo;s results at their scale.</p>
 <p>Code, logs and reproduction steps: <a href="https://github.com/createcentury/experiment-notes/tree/main/2026-12-29">2026-12-29/</a>.</p>
 """ + FOOT
 open("2026-12-29/index.html", "w").write(page29)
+
+
+# 2027-01-01: Value Forcing ladder. Every number below is parsed from 2027-01-01/results/judge_output.txt.
+J2 = open("2027-01-01/results/judge_output.txt").read()
+MN = {"c51": "C51", "qc": "QC", "value_flows": "Value Flows", "vf": "VF"}
+cell = {}
+for m_ in re.finditer(r"budget\s+(\d+)%\s+(\w+)\s+P ([\d.]+) \(([\d.]+)\) n=4\s+F ([\d.]+)", J2):
+    cell[(m_.group(2), m_.group(1))] = m_.groups()[2:]
+def hyp(tag):
+    return re.search(tag + r"[^\n]*", J2).group(0)
+def pv(line):
+    return re.search(r"p = ([\d.]+)", line).group(1), re.search(r"= ([+-][\d.]+)", line).group(1)
+h1, h2 = hyp("H1 10%"), hyp("H2 10%")
+h3, h4 = hyp("H3 100%"), hyp("H4:")
+ok = lambda l: "holds" if l.rstrip().endswith("-> holds") else "does not hold"
+trow = ""
+for b_ in ("10", "100"):
+    trow += f"<tr><td>{b_}%</td>" + "".join(f"<td>{cell[(k, b_)][0]} ({cell[(k, b_)][1]})</td>" for k in MN) + "</tr>\n"
+frow = ""
+for b_ in ("10", "100"):
+    frow += f"<tr><td>{b_}%</td>" + "".join(f"<td>{cell[(k, b_)][2]}</td>" for k in MN) + "</tr>\n"
+ex = re.findall(r"budget\s+(\d+)%\s+VF - (\w+)\s+([+-][\d.]+)\s+p = ([\d.]+)", J2)
+exrows = "".join(f"<tr><td>{b_}%</td><td>VF &minus; {MN[k]}</td><td>{d}</td><td>{p}</td></tr>\n" for b_, k, d, p in ex)
+d1, p1 = pv(h1)[1], pv(h1)[0]
+d2, p2 = pv(h2)[1], pv(h2)[0]
+page2 = HEAD.format(title="Value Forcing on one OGBench task (2027-01-01)", root="../") + f"""
+<p><a href="../">&larr; all notes</a></p>
+<h1>Value Forcing against three earlier methods on one OGBench task</h1>
+<p class="meta">2027-01-01 &middot; pre-registered &middot; 32 runs (4 methods &times; 2 data budgets &times; 4 seeds) &middot; one task</p>
+
+<h2>Question</h2>
+<p>Value Forcing (VF; Zheng et al., <a href="https://arxiv.org/abs/2611.02160">arXiv:2611.02160</a>, code <a href="https://github.com/chongyi-zheng/value-forcing">chongyi-zheng/value-forcing</a>, MIT) learns the distribution of returns with flow matching and enforces Bellman consistency at every noise level.
+The paper reports that this helps most when offline data is limited and matches the best prior methods on the full data. Do we see that direction on one task, when VF is run next to earlier methods with the repository&rsquo;s own settings?</p>
+
+<h2>Setup</h2>
+<p>Repository commit 9eb0f4e, the settings of its <code>reproduce.py</code> for OGBench cube-triple, no tuning. Task <code>cube-triple-play-singletask-task2-v0</code> (100M-transition dataset, action chunking).
+Methods: C51 (categorical return distribution), QC (scalar critic with action chunking, a flow-Q-learning-style policy), Value Flows (flow-based return distribution), VF.
+Data budgets: 10% and 100% of the dataset (reward-weighted subsets of whole trajectories). Seeds 100, 200, 300, 400; every seed draws its own subset. 500,000 gradient steps, evaluation every 100,000 steps with 10 episodes.
+The design, metrics, hypotheses and predictions were committed before the first run (<a href="PREREG.md">PREREG.md</a>; two small addenda: <a href="PREREG_addendum1.md">1</a>, <a href="PREREG_addendum2.md">2</a>), and the judge was run once after all runs finished (<a href="results/judge_output.txt">output</a>).
+Primary metric P: success averaged over the evaluations at steps 300K, 400K and 500K (30 episodes per run).
+Test: one-sided exact permutation test on 4 versus 4 runs (smallest possible p = 1/70 = 0.014); two primary tests, no correction. Runs were executed one at a time on one RTX PRO 6000.</p>
+
+<h2>Findings</h2>
+<ol>
+<li><b>At 10% of the data the two flow-based distributional methods are the best two</b> (VF {cell[("vf","10")][0]}, Value Flows {cell[("value_flows","10")][0]}); the scalar critic QC is far behind ({cell[("qc","10")][0]}).
+VF is better than QC by {d2} (p = {p2}): hypothesis H2 {ok(h2)}.</li>
+<li><b>VF is not separated from Value Flows at 10%:</b> difference {d1}, p = {p1}; H1 {ok(h1)}. The spread over seeds of VF is {cell[("vf","10")][1]}, as large as the gap.</li>
+<li><b>At 100% of the data Value Flows has the highest mean</b> ({cell[("value_flows","100")][0]}); VF ({cell[("vf","100")][0]}) is level with C51 ({cell[("c51","100")][0]}) and QC ({cell[("qc","100")][0]}). VF is just outside the allowed margin to the best method, so H3 {ok(h3)}.</li>
+<li>The gap between VF and Value Flows is larger at 10% than at 100% (H4 {ok(h4)}), in the direction the paper describes; with 4 seeds per cell this is descriptive only.</li>
+<li>All 32 runs reached step 500K, with no failure and no rerun (H5 holds). Of my five written predictions three came true (H2, H4, H5); H1 and H3 did not, and the expected order at 10% (QC above C51) was also wrong.</li>
+</ol>
+
+<h3>Mean P over 4 seeds (standard deviation over seeds)</h3>
+<table><thead><tr><th>data</th><th>C51</th><th>QC</th><th>Value Flows</th><th>VF</th></tr></thead>
+<tbody>
+{trow}</tbody></table>
+<img src="fig_methods.png" alt="Per-seed success for C51, QC, Value Flows and VF at 10 and 100 percent of the data">
+<p class="note">Bars: mean over 4 seeds; dots: individual seeds.</p>
+
+<h3>Success at step 500K only (10 episodes per run; the paper&rsquo;s main-table protocol)</h3>
+<table><thead><tr><th>data</th><th>C51</th><th>QC</th><th>Value Flows</th><th>VF</th></tr></thead>
+<tbody>
+{frow}</tbody></table>
+
+<h3>Exploratory: VF minus each method (difference of mean P, one-sided permutation p)</h3>
+<table><thead><tr><th>data</th><th>comparison</th><th>difference</th><th>p</th></tr></thead>
+<tbody>
+{exrows}</tbody></table>
+<p class="note">Only H1 and H2 were primary; the rest are exploratory and not corrected for multiple comparisons.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>One task, four seeds per cell, 30 evaluation episodes per seed; seed-to-seed spread is up to 0.31. This can show whether the direction appears; it cannot support a statement about the other tasks, OCBench, or the paper&rsquo;s overall ranking.</li>
+<li>H2 is one of two uncorrected primary tests with p = {p2}; treat it as suggestive.</li>
+<li>H3 failed by 0.008 beyond a margin I picked in advance; the margin is arbitrary.</li>
+<li>Software and hardware differ from the paper (JAX 0.6.2 on one Blackwell GPU); absolute success rates may differ from published ones. I compared methods under one setup and did not compare with the paper&rsquo;s tables.</li>
+<li>Hyperparameters are the repository&rsquo;s; a method that is sensitive to them could look better or worse after tuning.</li>
+</ul>
+
+<h2>Next</h2>
+<ol><li>More seeds on this task, to separate VF from Value Flows at 10%.</li>
+<li>Another of the paper&rsquo;s ablation tasks (puzzle-4x4 task 4), and the intermediate budgets (25%, 50%).</li>
+<li>A direct check of the return distributions (the paper&rsquo;s Wasserstein-distance experiment), which needs a ground-truth return estimate.</li></ol>
+
+<h2>Files</h2>
+<p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_vf.py">judge_vf.py</a>, <a href="run_all.sh">run_all.sh</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run evaluation files</a>.</p>
+""" + FOOT
+open("2027-01-01/index.html", "w").write(page2)

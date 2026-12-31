@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Value Forcing on one OGBench task (2027-01-01)</title>
+<link rel="stylesheet" href="../style.css"></head><body>
+<nav><a href="https://createcentury.github.io/">Soki Fukuda</a><a href="https://createcentury.github.io/experiment-notes/">Experiment notes</a><a href="https://createcentury.github.io/compute-notes/">Compute &amp; infra</a><a href="https://createcentury.github.io/rl-notes/">Study notes</a></nav>
+<main>
+
+<p><a href="../">&larr; all notes</a></p>
+<h1>Value Forcing against three earlier methods on one OGBench task</h1>
+<p class="meta">2027-01-01 &middot; pre-registered &middot; 32 runs (4 methods &times; 2 data budgets &times; 4 seeds) &middot; one task</p>
+
+<h2>Question</h2>
+<p>Value Forcing (VF; Zheng et al., <a href="https://arxiv.org/abs/2611.02160">arXiv:2611.02160</a>, code <a href="https://github.com/chongyi-zheng/value-forcing">chongyi-zheng/value-forcing</a>, MIT) learns the distribution of returns with flow matching and enforces Bellman consistency at every noise level.
+The paper reports that this helps most when offline data is limited and matches the best prior methods on the full data. Do we see that direction on one task, when VF is run next to earlier methods with the repository&rsquo;s own settings?</p>
+
+<h2>Setup</h2>
+<p>Repository commit 9eb0f4e, the settings of its <code>reproduce.py</code> for OGBench cube-triple, no tuning. Task <code>cube-triple-play-singletask-task2-v0</code> (100M-transition dataset, action chunking).
+Methods: C51 (categorical return distribution), QC (scalar critic with action chunking, a flow-Q-learning-style policy), Value Flows (flow-based return distribution), VF.
+Data budgets: 10% and 100% of the dataset (reward-weighted subsets of whole trajectories). Seeds 100, 200, 300, 400; every seed draws its own subset. 500,000 gradient steps, evaluation every 100,000 steps with 10 episodes.
+The design, metrics, hypotheses and predictions were committed before the first run (<a href="PREREG.md">PREREG.md</a>; two small addenda: <a href="PREREG_addendum1.md">1</a>, <a href="PREREG_addendum2.md">2</a>), and the judge was run once after all runs finished (<a href="results/judge_output.txt">output</a>).
+Primary metric P: success averaged over the evaluations at steps 300K, 400K and 500K (30 episodes per run).
+Test: one-sided exact permutation test on 4 versus 4 runs (smallest possible p = 1/70 = 0.014); two primary tests, no correction. Runs were executed one at a time on one RTX PRO 6000.</p>
+
+<h2>Findings</h2>
+<ol>
+<li><b>At 10% of the data the two flow-based distributional methods are the best two</b> (VF 0.692, Value Flows 0.608); the scalar critic QC is far behind (0.250).
+VF is better than QC by +0.442 (p = 0.029): hypothesis H2 holds.</li>
+<li><b>VF is not separated from Value Flows at 10%:</b> difference +0.083, p = 0.329; H1 does not hold. The spread over seeds of VF is 0.310, as large as the gap.</li>
+<li><b>At 100% of the data Value Flows has the highest mean</b> (0.783); VF (0.675) is level with C51 (0.642) and QC (0.625). VF is just outside the allowed margin to the best method, so H3 does not hold.</li>
+<li>The gap between VF and Value Flows is larger at 10% than at 100% (H4 holds), in the direction the paper describes; with 4 seeds per cell this is descriptive only.</li>
+<li>All 32 runs reached step 500K, with no failure and no rerun (H5 holds). Of my five written predictions three came true (H2, H4, H5); H1 and H3 did not, and the expected order at 10% (QC above C51) was also wrong.</li>
+</ol>
+
+<h3>Mean P over 4 seeds (standard deviation over seeds)</h3>
+<table><thead><tr><th>data</th><th>C51</th><th>QC</th><th>Value Flows</th><th>VF</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>0.375 (0.306)</td><td>0.250 (0.167)</td><td>0.608 (0.100)</td><td>0.692 (0.310)</td></tr>
+<tr><td>100%</td><td>0.642 (0.057)</td><td>0.625 (0.042)</td><td>0.783 (0.169)</td><td>0.675 (0.069)</td></tr>
+</tbody></table>
+<img src="fig_methods.png" alt="Per-seed success for C51, QC, Value Flows and VF at 10 and 100 percent of the data">
+<p class="note">Bars: mean over 4 seeds; dots: individual seeds.</p>
+
+<h3>Success at step 500K only (10 episodes per run; the paper&rsquo;s main-table protocol)</h3>
+<table><thead><tr><th>data</th><th>C51</th><th>QC</th><th>Value Flows</th><th>VF</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>0.475</td><td>0.300</td><td>0.725</td><td>0.800</td></tr>
+<tr><td>100%</td><td>0.900</td><td>0.525</td><td>0.825</td><td>0.900</td></tr>
+</tbody></table>
+
+<h3>Exploratory: VF minus each method (difference of mean P, one-sided permutation p)</h3>
+<table><thead><tr><th>data</th><th>comparison</th><th>difference</th><th>p</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>VF &minus; C51</td><td>+0.317</td><td>0.086</td></tr>
+<tr><td>10%</td><td>VF &minus; QC</td><td>+0.442</td><td>0.029</td></tr>
+<tr><td>10%</td><td>VF &minus; Value Flows</td><td>+0.083</td><td>0.329</td></tr>
+<tr><td>100%</td><td>VF &minus; C51</td><td>+0.033</td><td>0.300</td></tr>
+<tr><td>100%</td><td>VF &minus; QC</td><td>+0.050</td><td>0.186</td></tr>
+<tr><td>100%</td><td>VF &minus; Value Flows</td><td>-0.108</td><td>0.871</td></tr>
+</tbody></table>
+<p class="note">Only H1 and H2 were primary; the rest are exploratory and not corrected for multiple comparisons.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>One task, four seeds per cell, 30 evaluation episodes per seed; seed-to-seed spread is up to 0.31. This can show whether the direction appears; it cannot support a statement about the other tasks, OCBench, or the paper&rsquo;s overall ranking.</li>
+<li>H2 is one of two uncorrected primary tests with p = 0.029; treat it as suggestive.</li>
+<li>H3 failed by 0.008 beyond a margin I picked in advance; the margin is arbitrary.</li>
+<li>Software and hardware differ from the paper (JAX 0.6.2 on one Blackwell GPU); absolute success rates may differ from published ones. I compared methods under one setup and did not compare with the paper&rsquo;s tables.</li>
+<li>Hyperparameters are the repository&rsquo;s; a method that is sensitive to them could look better or worse after tuning.</li>
+</ul>
+
+<h2>Next</h2>
+<ol><li>More seeds on this task, to separate VF from Value Flows at 10%.</li>
+<li>Another of the paper&rsquo;s ablation tasks (puzzle-4x4 task 4), and the intermediate budgets (25%, 50%).</li>
+<li>A direct check of the return distributions (the paper&rsquo;s Wasserstein-distance experiment), which needs a ground-truth return estimate.</li></ol>
+
+<h2>Files</h2>
+<p><a href="PREREG.md">PREREG.md</a>, <a href="RESULTS.md">RESULTS.md</a>, <a href="judge_vf.py">judge_vf.py</a>, <a href="run_all.sh">run_all.sh</a>, <a href="make_fig.py">make_fig.py</a>, <a href="results/">per-run evaluation files</a>.</p>
+<footer><p>Work-in-progress notes, not peer reviewed. Experiments were run and written up with an AI coding
+assistant (Claude Code); every number in the tables is generated from the result files in <code>data/</code> by
+<code>build_site.py</code>. Corrections welcome.</p></footer></main></body></html>
